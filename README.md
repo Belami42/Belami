@@ -23,7 +23,7 @@ View your app in AI Studio: https://ai.studio/apps/drive/1XrJco5Zp4E8iInRL-5Dk9H
 
 Le dossier [`simulateur-commandes/`](simulateur-commandes/index.html) contient une page autonome (aucune installation) : ouvrez `simulateur-commandes/index.html` dans un navigateur.
 
-Schémas : contacts NO/NF, démarrage direct, commande deux postes, inverseur de sens de marche, démarrage étoile-triangle. Circuit de commande et de puissance animés, pupitre, relais thermique, courbe de courant, multimètre et mode dépannage (panne cachée à localiser).
+Schémas : contacts NO/NF, démarrage direct, commande deux postes, inverseur de sens de marche, démarrage étoile-triangle. Puissance (à gauche), transformateur de commande T1 (au centre) et commande (à droite) réunis sur un même schéma animé, pupitre, relais thermique, courbe de courant, multimètre et mode dépannage (panne cachée à localiser).
 
 ### Fiches composants au survol
 

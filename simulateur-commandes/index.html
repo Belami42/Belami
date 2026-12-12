@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulateur de commandes électriques</title>
-<meta name="claude:search" content="Simulateur interactif de schémas électriques industriels : circuit de commande et circuit de puissance animés en temps réel. On survole un symbole pour voir l'illustration du composant et son rôle. On appuie sur les boutons marche et arrêt, on observe les contacteurs, le relais thermique, la temporisation et le moteur, avec un multimètre et un mode dépannage par panne cachée. Démarrage direct, deux postes, inverseur de sens de marche, étoile-triangle, sur une feuille de schéma blanche à côté d'un pupitre d'armoire.">
+<meta name="claude:search" content="Simulateur interactif de schémas électriques industriels : circuit de puissance, transformateur et circuit de commande regroupés sur un même schéma animé en temps réel. On survole un symbole pour voir l'illustration du composant et son rôle. On appuie sur les boutons marche et arrêt, on observe les contacteurs, le relais thermique, la temporisation et le moteur, avec un multimètre et un mode dépannage par panne cachée. Démarrage direct, deux postes, inverseur de sens de marche, étoile-triangle, sur une feuille de schéma blanche à côté d'un pupitre d'armoire.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -41,11 +41,9 @@ nav button:focus-visible,.tool button:focus-visible,.pb:focus-visible,.q1:focus-
 #msg{margin:0 0 10px;padding:10px 14px;border-radius:8px;background:var(--acc);color:#15181b;font-weight:500}
 #msg:empty{display:none}
 #msg.good{background:var(--ok);color:#fff}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start;padding-bottom:28px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;align-items:start;padding-bottom:28px}
 @media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
-.sheets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px;align-items:start}
-.sheets.wideC{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
-@media(max-width:1180px){.sheets.wideC{grid-template-columns:minmax(0,1fr)}}
+.sheets{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 figure{margin:0;background:var(--paper);border:1px solid var(--rule);border-radius:4px;box-shadow:0 1px 0 var(--rule)}
 figcaption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;border-bottom:1px solid var(--rule);padding:8px 12px;font-size:14px;color:var(--mut)}
 figcaption b{font-family:"Barlow Condensed",sans-serif;font-size:18px;color:var(--ink)}
@@ -160,8 +158,7 @@ input[type=range]{width:100%;accent-color:#1c7ed6;height:32px}
   <div id="tip" role="tooltip" hidden><div id="tipIll"></div><span id="tipK"></span><b id="tipT"></b><p id="tipR"></p><span id="tipS"></span></div>
   <div class="grid">
     <section class="sheets" id="sheets">
-      <figure id="figC"><figcaption><b>Folio 1 · Circuit de commande</b><span>Rouge : phase L · Bleu : neutre N · 230 V~</span></figcaption><div class="sv"><svg class="sch" id="svgC"></svg></div></figure>
-      <figure id="figP"><figcaption><b>Folio 2 · Circuit de puissance</b><span>Marron L1 · Noir L2 · Gris L3 · 400 V~</span></figcaption><div class="sv"><svg class="sch" id="svgP"></svg></div></figure>
+      <figure id="figC"><figcaption><b id="capT">Schéma développé</b><span id="capL"></span></figcaption><div class="sv"><svg class="sch" id="svgC"></svg></div></figure>
     </section>
     <aside class="side">
       <div class="door">
@@ -236,7 +233,7 @@ function PB(){
   o.dot=(x,y)=>o.d.push([x,y]);
   o.txt=(x,y,s,c='ph',an='middle')=>o.t.push({x,y,s,c,an});
   o.link=(xs,y)=>o.ln.push([Math.min(...xs)-8,y,Math.max(...xs),y]);
-  o.head=X=>X.forEach((x,i)=>{const L='L'+(i+1);o.txt(x,16,L);o.wire(L,[[x,22],[x,48]]);o.el('sw','Q1',x,48,L,'q'+i,i);o.el('fuse','FU1',x,104,'q'+i,'f'+i,i)});
+  o.head=X=>{o.X=X;X.forEach((x,i)=>{const L='L'+(i+1);o.txt(x,12,L);o.wire(L,[[x,16],[x,28]]);o.el('sw','Q1',x,28,L,'q'+i,i);o.wire('q'+i,[[x,84],[x,104]]);o.el('fuse','FU1',x,104,'q'+i,'f'+i,i)})};
   o.done=(W,H)=>{o.W=W;o.H=H;return o};
   return o;
 }
@@ -251,7 +248,7 @@ function powDirect(){
     b.wire(T[i],[[x,318],[x,350]]);
     b.txt(x+9,346,T[i],'tn','start');
   });
-  b.link(X,76);b.link(X,212);b.link(X,290);
+  b.link(X,56);b.link(X,212);b.link(X,290);
   b.e.push({t:'m3',ref:'M1',ns:T,x:96,y:392,X,yt:350,uid:'M1'});
   return b.done(230,440);
 }
@@ -270,7 +267,7 @@ function powInv(){
     b.wire(T[i],[[x,352],[x,380]]);
     b.txt(x+9,376,T[i],'tn','start');
   });
-  b.link(X,76);b.link(X,224);b.link(Y,224);b.link(X,324);
+  b.link(X,56);b.link(X,224);b.link(Y,224);b.link(X,324);
   b.txt(200,300,'L1 ⇄ L3','tn');
   b.e.push({t:'m3',ref:'M1',ns:T,x:88,y:422,X,yt:380,uid:'M1'});
   return b.done(280,470);
@@ -298,7 +295,7 @@ function powYD(){
   });
   b.wire('star',[[X[0],552],[X[2],552]]);b.dot(X[1],552);
   b.txt(88,572,'point étoile','tn');
-  b.link(X,76);b.link(X,208);b.link(X,284);b.link(X,524);b.link(Z,524);
+  b.link(X,56);b.link(X,208);b.link(X,284);b.link(X,524);b.link(Z,524);
   b.rect.push([38,366,100,90]);
   b.txt(142,410,'M1','ref','start');b.txt(142,426,'3~','tn','start');
   return b.done(330,600);
@@ -307,7 +304,7 @@ function powYD(){
 /* ---------- catalogue ---------- */
 const PBD=(col,name,cap,nc)=>({t:'pb',col,name,cap,nc});
 const LMP=(col,name)=>({t:'lamp',col,name});
-const BASE={Q1:{t:'sw',name:'Sectionneur'},FU1:{t:'fu',name:'Fusibles de puissance'},FU2:{t:'fu',name:'Fusible commande'},M1:{t:'motor',name:'Moteur'}};
+const BASE={Q1:{t:'sw',name:'Sectionneur'},FU1:{t:'fu',name:'Fusibles de puissance'},FU2:{t:'fu',name:'Fusible commande'},FU3:{t:'fu',name:'Fusibles primaire T1'},T1:{t:'tr',name:'Transformateur de commande'},M1:{t:'motor',name:'Moteur'}};
 const CIRCUITS=[
 {id:'contacts',tab:'Contacts NO / NF',title:'Contacts à fermeture, à ouverture et relais',
  dev:{...BASE,S1:PBD('green','Poussoir NO','I'),S2:PBD('red','Poussoir NF','O',1),S3:PBD('black','Commande KA1',''),KA1:{t:'km',name:'Relais auxiliaire'},
@@ -396,12 +393,26 @@ function buildCtrl(){
   const y0=34,y1=y0+tree.h;
   lay(tree,0,y0,y1,'L','N',o);
   o.w.push({n:'L',p:[[OX+CW/2,y0-12],[OX+CW/2,y0]]});
-  o.t.push({x:OX+CW/2,y:y0-18,s:'L  230 V~',c:'ph',an:'middle'});
+  o.t.push({x:OX+CW/2,y:y0-18,s:'L',c:'ph',an:'middle'});
   o.w.push({n:'N',p:[[OX+CW/2,y1],[OX+CW/2,y1+10]]});
   o.t.push({x:OX+CW/2,y:y1+26,s:'N',c:'ph',an:'middle'});
   // liaisons mécaniques entre contacts d'un même bouton : aucune ici
-  o.W=OX*2+tree.w*CW;o.H=y1+40;
+  o.W=OX*2+tree.w*CW;o.H=y1+40;o.yN=y1+10;
   return o;
+}
+function addT1(pn,cn){
+  const [X0,X1]=pn.X,tA=pn.W+20,tB=tA+40,y=176,Ts=y+38,dxc=tB+48,dyc=0,xm=tB+22;
+  pn.wire('q0',[[X0,90],[tB,90],[tB,110]]);pn.dot(X0,90);
+  pn.wire('q1',[[X1,97],[tA,97],[tA,110]]);pn.dot(X1,97);
+  pn.el('fuse','FU3',tA,110,'q1','tp1',0);pn.el('fuse','FU3',tB,110,'q0','tp2',1);
+  pn.wire('tp1',[[tA,166],[tA,y]]);pn.wire('tp2',[[tB,166],[tB,y]]);
+  pn.e.push({t:'t1',ref:'T1',uid:'T1',na:'tp1',nb:'tp2',x:tA,x2:tB,y});
+  pn.txt(tA-8,y+36,'400 / 230 V','tn','end');
+  cn.w.push({n:'L',p:[[tB-dxc,Ts],[tB-dxc,Ts+10],[xm-dxc,Ts+10],[xm-dxc,22],[OX+CW/2,22]]});
+  cn.d.push([OX+CW/2,22]);
+  cn.w.push({n:'N',p:[[tA-dxc,Ts],[tA-dxc,cn.yN],[OX+CW/2,cn.yN]]});
+  cn.t.push({x:xm-dxc+6,y:16,s:'230 V~',c:'tn',an:'start'});
+  pn.dx=dxc;pn.dy=dyc;pn.TW=dxc+cn.W;pn.TH=Math.max(pn.H,cn.H+dyc);
 }
 function finish(net){
   net.nodes=new Set();
@@ -421,7 +432,7 @@ function act(e){
     default:return !!st.on[e.ref];
   }
 }
-const isLoad=e=>['coil','lamp','wind','m3'].includes(e.t);
+const isLoad=e=>['coil','lamp','wind','m3','t1'].includes(e.t);
 function conducts(e){
   const f=st.faults[e.uid];
   if(f==='open'||f==='cut')return false;
@@ -441,7 +452,7 @@ function solve(net){
   net.nodes.forEach(find);
   net.e.forEach(e=>{if(!isLoad(e)&&conducts(e))par.set(find(e.na),find(e.nb))});
   const cp=new Map();
-  for(const [n,p] of Object.entries(net.src)){const r=find(n);if(!cp.has(r))cp.set(r,new Set());cp.get(r).add(p)}
+  for(const [n,p] of Object.entries(net.live===false?{}:net.src)){const r=find(n);if(!cp.has(r))cp.set(r,new Set());cp.get(r).add(p)}
   const pot=n=>cp.get(find(n))||EMPTY;
   const shorts=[...cp.values()].some(s=>s.size>1);
   const weak=n=>{
@@ -479,7 +490,9 @@ function step(){
   let g=0,ch=true;
   while(ch&&g++<24){
     ch=false;
-    sol.c=solve(ctrlNet);sol.p=powNet?solve(powNet):null;
+    sol.p=powNet?solve(powNet):null;
+    if(sol.p){const a=sol.p.pot('tp1'),b=sol.p.pot('tp2');const live=a.size===1&&b.size===1&&[...a][0]!==[...b][0];if(live!==ctrlNet.live&&ctrlNet.live!==undefined)log(live?'T1 alimenté : la commande est sous 230 V':'T1 hors tension : plus de tension de commande',!live);ctrlNet.live=live}
+    sol.c=solve(ctrlNet);
     if(sol.p&&sol.p.shorts){blowFuses(powNet,'FU1');log('Court-circuit entre phases ! Les fusibles FU1 fondent.',1);ch=true;continue}
     if(sol.c.shorts){blowFuses(ctrlNet,'FU2');log('Court-circuit dans la commande ! FU2 fond.',1);ch=true;continue}
     const want={};
@@ -583,6 +596,15 @@ function sym(e,net){
       s+=L(`M${x} ${y}V${y+10}`,c(e.na))+L(`M${x} ${y+46}V${y+56}`,c(e.nb));
       s+=`<path class="s wind${on?' on':''}" d="M${x} ${y+10}a5 4.5 0 0 1 0 9a5 4.5 0 0 1 0 9a5 4.5 0 0 1 0 9a5 4.5 0 0 1 0 9"/>`;
       break;}
+    case 't1':{
+      const a=x,b=e.x2,cc=n=>'w '+wc('c',n);
+      s+=L(`M${a} ${y}V${y+6}`,c(e.na))+L(`M${b} ${y}V${y+6}`,c(e.nb));
+      s+=L(`M${a} ${y+6}`+' a5 5 0 0 0 10 0'.repeat(4),'s');
+      s+=L(`M${a-5} ${y+16}H${b+5}M${a-5} ${y+20}H${b+5}`,'s');
+      s+=L(`M${a} ${y+32}`+' a5 5 0 0 1 10 0'.repeat(4),'s');
+      s+=L(`M${a} ${y+32}V${y+38}`,cc('N'))+L(`M${b} ${y+32}V${y+38}`,cc('L'));
+      s+=`<text class="ref" x="${a-8}" y="${y+23}" text-anchor="end">T1</text>`;
+      break;}
     case 'm3':{
       const r=30,run=st.mev.run;
       e.X.forEach((xx,i)=>{const ex=x+(xx-x)*.55;s+=L(`M${xx} ${e.yt}L${ex} ${y-r*.86}`,c(e.ns[i]))});
@@ -591,9 +613,9 @@ function sym(e,net){
   }
   if(e.t==='strap')return '';
   const pb=d.t==='pb'||d.t==='sw';
-  return `<g data-uid="${e.uid}" class="${pb?'pbk':''}"><rect class="hit" x="${x-26}" y="${e.t==='m3'?y-34:y}" width="52" height="${e.t==='m3'?68:EH}"/>${s}</g>`;
+  return `<g data-uid="${e.uid}" class="${pb?'pbk':''}"><rect class="hit" x="${x-26}" y="${e.t==='m3'?y-34:y}" width="${e.t==='t1'?92:52}" height="${e.t==='m3'?68:e.t==='t1'?40:EH}"/>${s}</g>`;
 }
-function draw(net,key,svg){
+function drawNet(net,key){
   let h='';
   net.rect.forEach(r=>h+=`<rect class="mframe" x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}"/>`);
   net.w.forEach(w=>h+=`<path class="w ${wc(key,w.n)}" d="${pth(w.p)}"/>`);
@@ -603,16 +625,22 @@ function draw(net,key,svg){
   net.t.forEach(t=>h+=`<text class="${t.c}" x="${t.x}" y="${t.y}" text-anchor="${t.an==='start'?'start':t.an==='end'?'end':'middle'}">${t.s}</text>`);
   if(mode==='meter')net.w.forEach(w=>h+=`<path class="whit" data-n="${w.n}" data-net="${key}" d="${pth(w.p)}"/>`);
   st.probes.forEach((p,i)=>{if(p.net===key)h+=`<circle class="probe" cx="${p.x}" cy="${p.y}" r="7" fill="${i?'#e03131':'#15181b'}"/>`});
-  svg.setAttribute('viewBox',`0 0 ${net.W} ${net.H}`);
-  svg.style.maxWidth=Math.round(net.W*1.35)+'px';
+  return h;
+}
+function draw(){
+  const svg=$('#svgC');let W,H,h;
+  if(powNet){W=powNet.TW;H=powNet.TH;h=`<g class="net" data-net="p">${drawNet(powNet,'p')}</g><g class="net" data-net="c" transform="translate(${powNet.dx} ${powNet.dy})">${drawNet(ctrlNet,'c')}</g>`}
+  else{W=ctrlNet.W;H=ctrlNet.H;h=`<g class="net" data-net="c">${drawNet(ctrlNet,'c')}</g>`}
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.style.maxWidth=Math.round(W*1.35)+'px';
+  svg.style.minWidth=powNet?Math.round(W*.78)+'px':'';
   svg.innerHTML=h;
 }
 function render(){
   const sig=JSON.stringify([st.on,st.pressed,st.tripped,st.ktDone,[...st.blown],st.lit,st.mev,showPot,mode,st.probes,st.opts]);
   if(sig===lastSig)return;
   lastSig=sig;
-  draw(ctrlNet,'c',$('#svgC'));
-  if(powNet)draw(powNet,'p',$('#svgP'));
+  draw();
   $('#svgC').parentElement.parentElement.parentElement.classList.toggle('desig',mode==='desig');
   document.querySelectorAll('[data-pb]').forEach(b=>b.classList.toggle('on',!!st.pressed[b.dataset.pb]));
   document.querySelectorAll('[data-lamp]').forEach(l=>l.classList.toggle('on',!!st.lit[l.dataset.lamp]));
@@ -633,8 +661,8 @@ function buildPanel(){
   $('#ctl').innerHTML=h;
   $('#relayBox').hidden=!C.dev.F1;
   $('#motBox').hidden=!C.motor;
-  $('#figP').hidden=!C.pow;
-  $('#sheets').classList.toggle('wideC',!!C.pow&&ctrlNet.W>520);
+  $('#capT').textContent=C.pow?'Schéma développé · puissance, transformateur, commande':'Circuit de commande';
+  $('#capL').textContent=C.pow?'Puissance 400 V : marron L1 · noir L2 · gris L3 — Commande 230 V : rouge L · bleu N':'Rouge : phase L · Bleu : neutre N · 230 V~';
   let o='';
   (C.opts||[]).forEach(x=>{
     if(x.range)o+=`<label for="o-${x.id}"><b>${x.label} : <span id="ov-${x.id}">${st.opts[x.id]}</span> s</b></label><input type="range" id="o-${x.id}" min="${x.range[0]}" max="${x.range[1]}" step="0.5" value="${st.opts[x.id]}">`;
@@ -647,7 +675,7 @@ function buildPanel(){
     el.addEventListener('input',()=>{
       st.opts[x.id]=x.range?+el.value:el.checked;
       if(x.range)$('#ov-'+x.id).textContent=el.value;
-      else{log(`${x.label} : ${el.checked?'activé':'désactivé'}`,!el.checked);ctrlNet=finish(buildCtrl())}
+      else{log(`${x.label} : ${el.checked?'activé':'désactivé'}`,!el.checked);ctrlNet=buildCtrl();if(powNet){powNet=C.pow();addT1(powNet,ctrlNet);finish(powNet)}finish(ctrlNet)}
       lastSig='';
     });
   });
@@ -665,8 +693,10 @@ function load(id,keepHash){
   if(typeof hideTip==='function')hideTip();
   C=CIRCUITS.find(c=>c.id===id)||CIRCUITS[1];
   st=null;st=fresh();fault=null;mode='';showPot=true;samples=[];
-  ctrlNet=finish(buildCtrl());
-  powNet=C.pow?finish(C.pow()):null;
+  ctrlNet=buildCtrl();
+  powNet=C.pow?C.pow():null;
+  if(powNet)addT1(powNet,ctrlNet);
+  finish(ctrlNet);if(powNet)finish(powNet);
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.id===C.id?'true':'false'));
   $('#cTitle').textContent=C.title;$('#cIntro').textContent=C.intro;
   $('#cSteps').innerHTML=C.steps.map(s=>`<li>${s}</li>`).join('');
@@ -691,7 +721,7 @@ function syncTools(){
 function measureV(){
   const [a,b]=st.probes;
   if(!b){$('#mv').textContent='—';$('#mtxt').textContent='Pointe noire posée. Cliquez un second fil (V).';return}
-  if(a.net!==b.net){$('#mv').textContent='—';$('#mtxt').textContent='Les deux pointes doivent être sur le même folio.';return}
+  if(a.net!==b.net){$('#mv').textContent='—';$('#mtxt').textContent='Les deux pointes doivent être sur le même circuit (puissance ou commande).';return}
   const s=a.net==='c'?sol.c:sol.p,pa=s.weak(a.n),pb=s.weak(b.n);
   let v=0;
   if(pa.size===1&&pb.size===1){const x=[...pa][0],y=[...pb][0];if(x!==y)v=a.net==='c'?230:400}
@@ -810,7 +840,7 @@ $('#sheets').addEventListener('pointerdown',e=>{
   const svg=e.target.closest('svg');if(!svg)return;
   if(mode==='meter'){
     const w=e.target.closest('[data-n]');if(!w)return;
-    const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+    const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(w.closest('g.net').getScreenCTM().inverse());
     const pr={net:w.dataset.net,n:w.dataset.n,x:p.x,y:p.y};
     st.probes=st.probes.length===1?[st.probes[0],pr]:[pr];
     if(st.probes.length===1){$('#mv').textContent='—';$('#mtxt').textContent='Pointe noire posée. Cliquez un second fil (V).'}else measureV();
@@ -874,6 +904,11 @@ ${[88,110,132].map(x=>screw(x,24,6)).join('')}${[88,110,132].map(x=>screw(x,144,
 <circle cx="110" cy="88" r="24" fill="#f6f6f2" stroke="#888"/>${[-120,-80,-40,0,40,80,120].map(a=>`<path d="M110 66v-4" stroke="#555" transform="rotate(${a} 110 88)"/>`).join('')}
 <circle cx="110" cy="88" r="13" fill="#3a3f45"/><path d="M110 88v-12" stroke="#fff" stroke-width="3" transform="rotate(${o.p?(-120+240*o.p):30} 110 88)"/>
 ${T(110,124,'0,1 s – 10 s')}${T(110,8,'A1 15 16 18','font-size="8"')}`,
+transfo:o=>`${shadow(110,74)}<rect x="34" y="138" width="152" height="14" rx="3" fill="#8b9096"/>
+<rect x="46" y="44" width="128" height="96" fill="#4a5056" stroke="#2f3439"/>${[54,62,70,78,86,94,102,110,118,126,134].map(y=>`<path d="M46 ${y}H174" stroke="#3a3f44"/>`).join('')}
+<rect x="72" y="36" width="76" height="110" rx="10" fill="#2b2f33" stroke="#15181b"/><rect x="80" y="58" width="60" height="30" rx="3" fill="#dfe3e6"/>${T(110,71,'400 V','font-weight="700"')}${T(110,83,'230 V')}
+<rect x="40" y="14" width="140" height="20" rx="3" fill="#f3f3ee" stroke="#999"/>${[58,84,136,162].map((x,i)=>screw(x,24,6)+T(x,46,['0','400','0','230'][i],'font-size="9" fill="#fff"')).join('')}
+${T(70,10,'primaire','font-size="9"')}${T(150,10,'secondaire','font-size="9"')}`,
 moteur:o=>`${shadow(108,82)}<path d="M52 126l-8 18h30l-6-18zM140 126l-6 18h30l-8-18z" fill="#3e4f60"/>
 <rect x="22" y="80" width="26" height="12" rx="2" fill="url(#gs)" stroke="#666"/><rect x="28" y="78" width="10" height="3" fill="#777"/>
 <rect x="44" y="48" width="122" height="82" rx="12" fill="url(#gm)" stroke="#2c3d4e"/>${[58,66,74,82,90,98,106,114,122].map(y=>`<path d="M52 ${y}H158" stroke="#2c3d4e" stroke-opacity=".55"/>`).join('')}
@@ -881,11 +916,12 @@ moteur:o=>`${shadow(108,82)}<path d="M52 126l-8 18h30l-6-18zM140 126l-6 18h30l-8
 <rect x="80" y="26" width="48" height="24" rx="3" fill="#5a7186" stroke="#2c3d4e"/><rect x="86" y="20" width="36" height="8" rx="2" fill="#6f8699"/>
 <rect x="60" y="100" width="34" height="18" rx="2" fill="#dfe3e6"/>${T(77,112,'400 V Δ','font-size="8"')}${T(104,16,'boîte à bornes','font-size="9"')}`
 };
-const KIND={contacteur:'Contacteur',relais:'Relais auxiliaire',bouton:'Bouton-poussoir',voyant:'Voyant lumineux',fusible:'Fusible',sectionneur:'Sectionneur porte-fusibles',thermique:'Relais thermique',tempo:'Relais temporisé',moteur:'Moteur asynchrone triphasé'};
+const KIND={contacteur:'Contacteur',relais:'Relais auxiliaire',bouton:'Bouton-poussoir',voyant:'Voyant lumineux',fusible:'Fusible',sectionneur:'Sectionneur porte-fusibles',thermique:'Relais thermique',tempo:'Relais temporisé',moteur:'Moteur asynchrone triphasé',transfo:'Transformateur monophasé'};
 function kindOf(e){
   const d=devOf(e);
   if(e.t==='m3'||e.t==='wind')return 'moteur';
   if(e.t==='fuse')return 'fusible';
+  if(e.t==='t1')return 'transfo';
   return {pb:'bouton',lamp:'voyant',th:'thermique',kt:'tempo',sw:'sectionneur'}[d.t]||(d.t==='km'?(e.ref.startsWith('KA')?'relais':'contacteur'):null);
 }
 function roleOf(e){
@@ -904,7 +940,8 @@ function roleOf(e){
       return `Contact auxiliaire à ouverture${ab} : il s'ouvre quand la bobine ${e.ref} est alimentée.${C.id==='contacts'?'':' Ici, il assure le verrouillage électrique.'}`;
     case 'coil':return d.t==='kt'?`Bobine A1-A2 du relais temporisé : ses contacts temporisés basculent après le délai réglé (${st.opts.delay} s).`:`Bobine A1-A2 : alimentée, elle attire l'armature et fait basculer tous les contacts de ${e.ref}.`;
     case 'lamp':return `Voyant${ab}. Couleurs usuelles : vert = marche, orange = défaut ou alerte, bleu ou blanc = information.`;
-    case 'fuse':return e.ref==='FU1'?'Fusible aM (accompagnement moteur) : il protège contre les courts-circuits et supporte la pointe de démarrage.':'Fusible gG du circuit de commande : il le protège contre les courts-circuits.';
+    case 't1':return "Transformateur de commande 400 V / 230 V : branché entre deux phases après Q1, il isole le circuit de commande du réseau de puissance et l'alimente par son secondaire.";
+    case 'fuse':if(e.ref==='FU3')return 'Fusibles du primaire de T1 : ils protègent le transformateur contre les courts-circuits.';return e.ref==='FU1'?'Fusible aM (accompagnement moteur) : il protège contre les courts-circuits et supporte la pointe de démarrage.':'Fusible gG du circuit de commande : il le protège contre les courts-circuits.';
     case 'sw':return "Pôle du sectionneur : il isole l'installation du réseau avec une coupure visible. Il ne se manœuvre jamais en charge.";
     case 'pno':return `Pôle principal de ${e.ref} : il établit et coupe le courant du moteur.`;
     case 'th':return 'Bilame du relais thermique, un par phase : il détecte une surintensité prolongée.';
