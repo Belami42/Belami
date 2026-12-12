@@ -415,24 +415,24 @@ const CIRCUITS=[
  steps:["Appuyez sur S1 : son contact 3-4 se ferme, H1 s'allume.","Appuyez sur S2 : son contact 1-2 s'ouvre, H2 s'éteint.","Appuyez sur S3 : la bobine KA1 (A1-A2) est alimentée ; son contact 13-14 se ferme (H3 s'allume) et son 21-22 s'ouvre (H4 s'éteint).","Ouvrez Q1 : le primaire de T1 et le contact de précoupure 13-14 sont coupés, toute la commande passe hors tension."],
  keys:["Un schéma représente toujours les contacts au repos : organe non actionné, bobine non alimentée.","Repères : boutons NF 1-2 et NO 3-4 ; contacts auxiliaires NO 13-14, NF 21-22 ; bobine A1-A2 ; voyant X1-X2.","Repères des appareils : S bouton, KA contacteur auxiliaire, KM contacteur, H voyant, Q appareil de sectionnement ou de protection, T transformateur."]},
 {id:'direct',tab:'Démarrage direct',title:'Démarrage direct un sens de marche (fiche 14)',
- dev:{...BASE,F1:F1D,S1:PBD('red','Arrêt','O'),S2:PBD('green','Marche avant','I'),KM1:KMD('Contacteur moteur'),H1:LMP('#40c057','Marche'),H2:LMP('#ff922b','Défaut')},
- ctrl:()=>SUP(S(NO('F1','97','98'),LAMP('H2')),S(NC('F1','95','96'),NC('S1','1','2'),P(NO('S2','3','4'),NO('KM1','13','14')),COIL('KM1')),S(NO('KM1','43','44'),LAMP('H1'))),
+ dev:{...BASE,F1:F1D,SU:{t:'su',name:"Arrêt d'urgence"},S1:PBD('red','Arrêt','O'),S2:PBD('green','Marche avant','I'),KM1:KMD('Contacteur moteur'),H1:LMP('#40c057','Marche'),H2:LMP('#ff922b','Défaut')},
+ ctrl:()=>SUP(S(NO('F1','97','98'),LAMP('H2')),S(NC('SU','1','2'),NC('F1','95','96'),NC('S1','1','2'),P(NO('S2','3','4'),NO('KM1','13','14')),COIL('KM1')),S(NO('KM1','43','44'),LAMP('H1'))),
  pow:powDirect,motor:'m3',
- intro:"Partie puissance en 400 V : sectionneur porte-fusibles Q1, contacteur KM1, relais thermique F1 et moteur M1. Partie commande en 24 V : transformateur T1 protégé par Q2, disjoncteur Q3, précoupure Q1 13-14, F1 95-96, arrêt S1, marche S2 avec auto-maintien KM1 13-14.",
- steps:["Appuyez sur S2 (3-4) : la bobine KM1 est alimentée, les contacts de puissance se ferment, M1 démarre.","Relâchez S2 : KM1 reste alimenté par son contact d'auto-maintien 13-14.","Appuyez sur S1 (1-2) : la bobine n'est plus alimentée, KM1 retombe.","Cochez « Surcharge » : F1 déclenche, ouvre 95-96 (arrêt) et ferme 97-98 (voyant défaut H2).","Ouvrez Q1 : la précoupure 13-14 coupe la commande avant les pôles de puissance."],
- keys:["Arrêt (NF) en série, marche (NO) en parallèle avec l'auto-maintien.","Le transformateur T1 abaisse la tension (400 V → 24 V) et isole les deux circuits ; Q2 le protège, Q3 protège la commande.","En démarrage direct, la pointe de courant atteint environ 6 × In : regardez la courbe."]},
+ intro:"Partie puissance en 400 V : sectionneur porte-fusibles Q1, contacteur KM1, relais thermique F1 et moteur M1. Partie commande en 24 V : transformateur T1 protégé par Q2, disjoncteur Q3, précoupure Q1 13-14, arrêt d'urgence SU, F1 95-96, arrêt S1, marche S2 avec auto-maintien KM1 13-14.",
+ steps:["Appuyez sur S2 (3-4) : la bobine KM1 est alimentée, les contacts de puissance se ferment, M1 démarre.","Relâchez S2 : KM1 reste alimenté par son contact d'auto-maintien 13-14.","Appuyez sur S1 (1-2) : la bobine n'est plus alimentée, KM1 retombe.","Cochez « Surcharge » : F1 déclenche, ouvre 95-96 (arrêt) et ferme 97-98 (voyant défaut H2).","Ouvrez Q1 : la précoupure 13-14 coupe la commande avant les pôles de puissance.","Frappez l'arrêt d'urgence SU : le moteur s'arrête et ne peut pas redémarrer tant que SU n'est pas déverrouillé (cliquez à nouveau dessus), puis il faut un nouvel appui sur S2."],
+ keys:["Arrêt (NF) en série, marche (NO) en parallèle avec l'auto-maintien.","L'arrêt d'urgence SU (coup de poing à accrochage, NF 1-2) est placé en tête, en série avec les autres arrêts : son déverrouillage ne doit jamais redémarrer la machine.","Le transformateur T1 abaisse la tension (400 V → 24 V) et isole les deux circuits ; Q2 le protège, Q3 protège la commande.","En démarrage direct, la pointe de courant atteint environ 6 × In : regardez la courbe."]},
 {id:'deux-postes',tab:'Deux postes',title:'Commande depuis deux postes',
- dev:{...BASE,F1:F1D,S1:PBD('red','Arrêt poste 1','O'),S2:PBD('green','Marche poste 1','I'),S3:PBD('red','Arrêt poste 2','O'),S4:PBD('green','Marche poste 2','I'),KM1:KMD('Contacteur moteur'),H1:LMP('#40c057','Marche'),H2:LMP('#ff922b','Défaut')},
- ctrl:()=>SUP(S(NO('F1','97','98'),LAMP('H2')),S(NC('F1','95','96'),NC('S1','1','2'),NC('S3','1','2'),P(NO('S2','3','4'),NO('S4','3','4'),NO('KM1','13','14')),COIL('KM1')),S(NO('KM1','43','44'),LAMP('H1'))),
+ dev:{...BASE,F1:F1D,SU:{t:'su',name:"Arrêt d'urgence"},S1:PBD('red','Arrêt poste 1','O'),S2:PBD('green','Marche poste 1','I'),S3:PBD('red','Arrêt poste 2','O'),S4:PBD('green','Marche poste 2','I'),KM1:KMD('Contacteur moteur'),H1:LMP('#40c057','Marche'),H2:LMP('#ff922b','Défaut')},
+ ctrl:()=>SUP(S(NO('F1','97','98'),LAMP('H2')),S(NC('SU','1','2'),NC('F1','95','96'),NC('S1','1','2'),NC('S3','1','2'),P(NO('S2','3','4'),NO('S4','3','4'),NO('KM1','13','14')),COIL('KM1')),S(NO('KM1','43','44'),LAMP('H1'))),
  pow:powDirect,motor:'m3',
  intro:"Commander un même moteur depuis deux endroits : les boutons d'arrêt se câblent en série, les boutons de marche en parallèle avec l'auto-maintien.",
  steps:["Démarrez depuis S2 (poste 1) ou S4 (poste 2).","Arrêtez depuis S1 ou S3 : un seul arrêt suffit à faire retomber KM1.","Maintenez S1 appuyé puis appuyez sur S4 : rien ne démarre, l'arrêt est prioritaire."],
  keys:["Arrêts en série : fonction ET, chacun peut couper.","Marches en parallèle : fonction OU, chacune peut lancer.","L'arrêt prioritaire sur la marche est une exigence de sécurité."]},
 {id:'inverseur',tab:'Deux sens de marche',title:'Démarrage deux sens de marche (fiche 14)',
- dev:{...BASE,Q1:{t:'dm',name:'Disjoncteur moteur'},S1:PBD('red','Arrêt','O'),S2:PBD('white','Marche avant','⟳'),S3:PBD('white','Marche arrière','⟲'),KM1:KMD('Sens avant'),KM2:KMD('Sens arrière'),H1:LMP('#40c057','Avant'),H2:LMP('#4dabf7','Arrière')},
+ dev:{...BASE,Q1:{t:'dm',name:'Disjoncteur moteur'},SU:{t:'su',name:"Arrêt d'urgence"},S1:PBD('red','Arrêt','O'),S2:PBD('white','Marche avant','⟳'),S3:PBD('white','Marche arrière','⟲'),KM1:KMD('Sens avant'),KM2:KMD('Sens arrière'),H1:LMP('#40c057','Avant'),H2:LMP('#4dabf7','Arrière')},
  opts:[{id:'elec',label:'Verrouillage électrique (KM1 21-22 / KM2 21-22)',def:true},{id:'mech',label:'Verrouillage mécanique',def:true}],
  mech:['KM1','KM2'],dm:1,
- ctrl:o=>SUP(S(NC('S1','1','2'),P(
+ ctrl:o=>SUP(S(NC('SU','1','2'),NC('S1','1','2'),P(
    S(P(NO('S2','3','4'),NO('KM1','13','14')),o.elec?NC('KM2','21','22'):STRAP(),COIL('KM1')),
    S(P(NO('S3','3','4'),NO('KM2','13','14')),o.elec?NC('KM1','21','22'):STRAP(),COIL('KM2')))),
    S(NO('KM1','43','44'),LAMP('H1')),S(NO('KM2','43','44'),LAMP('H2'))),
@@ -441,9 +441,9 @@ const CIRCUITS=[
  steps:["S2 : marche avant (KM1). S3 : marche arrière (KM2).","En marche avant, S3 n'a aucun effet : le contact NF 21-22 de KM1 ouvre le circuit de KM2 (verrouillage électrique).","Passez par S1 (Arrêt) avant de changer de sens.","Décochez les deux verrouillages, lancez la marche avant puis appuyez sur S3 : court-circuit, Q1 déclenche (magnétique).","Cochez « Surcharge » : Q1 déclenche (thermique) et sa précoupure 13-14 coupe la commande. Réarmez-le puis refermez sa poignée."],
  keys:["Verrouillage électrique : le contact NF 21-22 de chaque contacteur est placé dans le circuit de l'autre.","Verrouillage mécanique (triangle entre les contacteurs) : empêche physiquement la fermeture simultanée. On cumule les deux.","Permuter deux phases, n'importe lesquelles, suffit à inverser le sens de rotation."]},
 {id:'etoile-triangle',tab:'Étoile-triangle',title:'Démarrage étoile-triangle (fiche 15)',
- dev:{...BASE,F1:F1D,S1:PBD('red','Arrêt','O'),S2:PBD('green','Marche','I'),KM1:KMD('Étoile'),KM2:{t:'km',name:'Ligne + bloc temporisé',tempo:1},KM3:KMD('Triangle'),H1:LMP('#40c057','Marche'),H2:LMP('#ff922b','Défaut')},
+ dev:{...BASE,F1:F1D,SU:{t:'su',name:"Arrêt d'urgence"},S1:PBD('red','Arrêt','O'),S2:PBD('green','Marche','I'),KM1:KMD('Étoile'),KM2:{t:'km',name:'Ligne + bloc temporisé',tempo:1},KM3:KMD('Triangle'),H1:LMP('#40c057','Marche'),H2:LMP('#ff922b','Défaut')},
  opts:[{id:'delay',label:'Temporisation du bloc KM2',range:[1,8],def:4}],
- ctrl:()=>SUP(S(NO('F1','97','98'),LAMP('H2')),S(NC('F1','95','96'),NC('S1','1','2'),P(NO('S2','3','4'),NO('KM2','13','14')),P(
+ ctrl:()=>SUP(S(NO('F1','97','98'),LAMP('H2')),S(NC('SU','1','2'),NC('F1','95','96'),NC('S1','1','2'),P(NO('S2','3','4'),NO('KM2','13','14')),P(
    S(TNC('KM2','55','56'),NC('KM3','21','22'),COIL('KM1')),
    S(P(NO('KM1','13','14'),NO('KM2','43','44')),COIL('KM2')),
    S(TNO('KM2','67','68'),NC('KM1','21','22'),COIL('KM3')))),
@@ -744,8 +744,8 @@ function sym(e,net){
       if(hasAct){
         const ax=x-22;
         s+=`<path class="mech" d="M${mx} ${my}H${ax}"/>`;
-        if(d.t==='pb')s+=L(`M${ax} ${my-7}V${my+7}M${ax} ${my-7}h-5M${ax} ${my+7}h-5`,'s');
-        else if(d.t==='su')s+=L(`M${ax} ${my-8}V${my+8}M${ax-1} ${my-8}a8 8 0 0 0 0 16`,'s');
+        if(d.t==='pb')s+=L(`M${ax} ${my-7}V${my+7}M${ax} ${my-7}h5M${ax} ${my+7}h5`,'s');
+        else if(d.t==='su')s+=L(`M${ax} ${my-8}V${my+8}M${ax-1} ${my-8}a8 8 0 0 0 0 16M${(mx+ax)/2-3} ${my-6}l3 6l3-6`,'s');
         else if(d.t==='th')s+=`<rect class="s" x="${ax-10}" y="${my-6}" width="10" height="12"/>`+L(`M${ax-8} ${my+3}h3v-6h3`,'s');
         else s+=L(`M${ax} ${my-6}a6 6 0 0 0 0 12`,'s');
       }
