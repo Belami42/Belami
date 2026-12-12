@@ -317,18 +317,18 @@ function PB(){
   o.txt=(x,y,s,c='ph',an='middle')=>o.t.push({x,y,s,c,an});
   o.link=(xs,y)=>o.ln.push([Math.min(...xs)-8,y,Math.max(...xs),y]);
   o.gnd=(x,y)=>o.g.push([x,y]);
-  /* fs : sectionneur porte-fusibles Q1 + fusibles FU1 ; dm : disjoncteur moteur Q1 */
+  /* fs : sectionneur porte-fusibles Q1 (fusibles aM sur chaque pôle) ; dm : disjoncteur moteur Q1 */
   o.head=(X,kind='fs')=>{o.X=X;X.forEach((x,i)=>{const L='L'+(i+1);o.txt(x,12,L);o.wire(L,[[x,16],[x,28]]);
     if(kind==='dm'){o.el('dmp','Q1',x,28,L,'q'+i,i);o.wire('q'+i,[[x,84],[x,160]])}
-    else{o.el('sw','Q1',x,28,L,'q'+i,i);o.wire('q'+i,[[x,84],[x,104]]);o.el('fuse','FU1',x,104,'q'+i,'f'+i,i)}});
-    o.link(kind==='dm'?[X[0]-26,...X]:X,56)};
+    else{o.el('swf','Q1',x,28,L,'q'+i,i);o.wire('q'+i,[[x,84],[x,160]])}});
+    kind==='dm'?o.link([X[0]-26,...X],56):o.link(X,45)};
   o.done=(W,H)=>{o.W=W;o.H=H;return o};
   return o;
 }
 function powNone(){
   const b=PB(),X=[64,96,128];
   b.head(X);
-  X.forEach((x,i)=>{b.wire('f'+i,[[x,160],[x,186]])});
+  X.forEach((x,i)=>{b.wire('q'+i,[[x,160],[x,186]])});
   b.txt(96,204,'vers les départs moteurs','tn');
   return b.done(200,230);
 }
@@ -336,8 +336,8 @@ function powDirect(){
   const b=PB(),X=[64,96,128],T=['U','V','W'];
   b.head(X);
   X.forEach((x,i)=>{
-    b.wire('f'+i,[[x,160],[x,184]]);
-    b.el('pno','KM1',x,184,'f'+i,'k'+i,i);
+    b.wire('q'+i,[[x,160],[x,184]]);
+    b.el('pno','KM1',x,184,'q'+i,'k'+i,i);
     b.wire('k'+i,[[x,240],[x,262]]);
     b.el('th','F1',x,262,'k'+i,T[i],i);
     b.wire(T[i],[[x,318],[x,350]]);
@@ -373,8 +373,8 @@ function powYD(){
   const b=PB(),X=[56,88,120],Z=[176,208,240];
   b.head(X);
   X.forEach((x,i)=>{
-    b.wire('f'+i,[[x,160],[x,180]]);
-    b.el('pno','KM2',x,180,'f'+i,'k'+i,i);
+    b.wire('q'+i,[[x,160],[x,180]]);
+    b.el('pno','KM2',x,180,'q'+i,'k'+i,i);
     b.wire('k'+i,[[x,236],[x,256]]);
     b.el('th','F1',x,256,'k'+i,'u1_'+i,i);
     b.wire('u1_'+i,[[x,312],[x,384]]);
@@ -402,7 +402,7 @@ function powYD(){
 /* ---------- catalogue ---------- */
 const PBD=(col,name,cap)=>({t:'pb',col,name,cap});
 const LMP=(col,name)=>({t:'lamp',col,name});
-const BASE={Q1:{t:'sw',name:'Sectionneur porte-fusibles'},Q2:{t:'cb',name:'Disjoncteur primaire T1'},Q3:{t:'cb',name:'Disjoncteur commande'},FU1:{t:'fu',name:'Fusibles aM'},T1:{t:'tr',name:'Transformateur 400 V / 24 V'},M1:{t:'motor',name:'Moteur'}};
+const BASE={Q1:{t:'sw',name:'Sectionneur porte-fusibles'},Q2:{t:'cb',name:'Disjoncteur primaire T1'},Q3:{t:'cb',name:'Disjoncteur commande'},T1:{t:'tr',name:'Transformateur 400 V / 24 V'},M1:{t:'motor',name:'Moteur'}};
 const KMD=name=>({t:'km',name});
 const F1D={t:'th',name:'Relais thermique'};
 const CIRCUITS=[
@@ -605,11 +605,12 @@ function act(e){
 const isLoad=e=>['coil','lamp','wind','m3','t1'].includes(e.t);
 function conducts(e){
   const f=st.faults[e.uid];
-  if(f==='open'||f==='cut')return false;
+  if(f==='open'||f==='cut'||f==='fuse')return false;
   if(f==='weld')return true;
   switch(e.t){
     case 'strap':case 'th':return true;
     case 'fuse':return !st.blown.has(e.uid);
+    case 'swf':return act(e)&&!st.blown.has(e.uid);
     case 'no':case 'sw':case 'pno':case 'cb':case 'dmp':return act(e);
     case 'nc':return !act(e);
     default:return false;
@@ -650,7 +651,7 @@ function motorEval(ps){
   if(dist===2)return {mono:1};
   return {};
 }
-function blowFuses(net,ref){net.e.forEach(e=>{if(e.t==='fuse'&&e.ref===ref&&conducts(e))st.blown.add(e.uid)})}
+function blowFuses(net,ref){net.e.forEach(e=>{if((e.t==='fuse'||e.t==='swf')&&e.ref===ref&&conducts(e))st.blown.add(e.uid)})}
 const isTimer=r=>C.dev[r]&&(C.dev[r].t==='kt'||C.dev[r].tempo);
 function step(){
   const now=simNow();
@@ -661,7 +662,7 @@ function step(){
     if(sol.p&&sol.p.shorts){
       st.shortHit=true;
       if(C.dm){st.on.Q1=false;log('Court-circuit entre phases ! Q1 déclenche (protection magnétique).',1)}
-      else{blowFuses(powNet,'FU1');log('Court-circuit entre phases ! Les fusibles FU1 fondent.',1)}
+      else{blowFuses(powNet,'Q1');log('Court-circuit entre phases ! Les fusibles du sectionneur Q1 fondent.',1)}
       ch=true;continue;
     }
     if(sol.p){const a=sol.p.pot('tp1'),b=sol.p.pot('tp2');const live=a.size===1&&b.size===1&&[...a][0]!==[...b][0];if(live!==ctrlNet.live&&ctrlNet.live!==undefined)log(live?'T1 alimenté : la commande est sous 24 V':'T1 hors tension : plus de tension de commande',!live);ctrlNet.live=live}
@@ -726,7 +727,7 @@ function sym(e,net){
   const stubs=(t,b)=>L(`M${x} ${y}V${y+t}`,c(e.na))+L(`M${x} ${y+b}V${y+EH}`,c(e.nb));
   const d=devOf(e);
   const hasAct=(d.t==='pb'||d.t==='th'||d.t==='su'||e.tm)&&net==='c';
-  const lx=x-(hasAct?34:e.t==='dmp'?46:14);
+  const lx=x-(hasAct?34:e.t==='dmp'?46:e.t==='swf'?24:14);
   const lab=()=>e.lbl==='r'?`<text class="ref" x="${x+18}" y="${y+32}">${e.ref}</text>`:e.lbl?`<text class="ref" x="${lx}" y="${y+32}" text-anchor="end">${e.ref}</text>`:'';
   const tn=()=>e.a?`<text class="tn" x="${x+8}" y="${y+12}">${e.a}</text><text class="tn" x="${x+8}" y="${y+53}">${e.b}</text>`:'';
   switch(e.t){
@@ -764,6 +765,13 @@ function sym(e,net){
       break;}
     case 'gap':{
       s+=stubs(14,42)+`<rect class="gap" x="${x-18}" y="${y+14}" width="36" height="28" rx="4"/><text class="tn" x="${x}" y="${y+32}" text-anchor="middle">?</text><text class="tn" x="${x+22}" y="${y+32}">à compléter</text>`;
+      break;}
+    case 'swf':{
+      const a=act(e),bl=st.blown.has(e.uid),ang=a?0:-24;
+      s+=L(`M${x} ${y}V${y+10}`,c(e.na))+L(`M${x} ${y+46}V${y+EH}`,c(e.nb));
+      s+=L(`M${x-5} ${y+10}H${x+5}`,'s');
+      s+=`<g transform="rotate(${ang} ${x} ${y+46})">`+L(`M${x} ${y+46}V${y+12}`,c(e.nb).replace('w ','s w '))+`<rect class="fuse" x="${x-5}" y="${y+20}" width="10" height="20"/>`+L(`M${x} ${y+20}V${y+40}`,'s')+(bl?L(`M${x-8} ${y+22}l16 16M${x+8} ${y+22}l-16 16`,'blown'):'')+`</g>`;
+      s+=lab();
       break;}
     case 'fuse':{
       s+=stubs(10,46)+`<rect class="fuse" x="${x-6}" y="${y+10}" width="12" height="36"/>`+L(`M${x} ${y+10}V${y+46}`,'s');
@@ -936,7 +944,7 @@ function measureV(){
 }
 
 /* ---------- pannes ---------- */
-const FDESC={open:'ne se ferme plus (contact défectueux ou fil desserré)',cut:'est coupé(e) intérieurement',weld:'est soudé (reste fermé)'};
+const FDESC={fuse:'a son fusible fondu',open:'ne se ferme plus (contact défectueux ou fil desserré)',cut:'est coupé(e) intérieurement',weld:'est soudé (reste fermé)'};
 function newFault(){
   const cand=[];
   ctrlNet.e.forEach(e=>{
@@ -945,7 +953,7 @@ function newFault(){
     else if(['no','nc','cb'].includes(e.t))cand.push([e,'open']);
     if(e.t==='no'&&(C.dev[e.ref]||{}).t==='km'&&e.a==='13')cand.push([e,'weld']);
   });
-  if(powNet)powNet.e.forEach(e=>{if(['fuse','pno','cb'].includes(e.t))cand.push([e,'open'])});
+  if(powNet)powNet.e.forEach(e=>{if(['fuse','pno','cb'].includes(e.t))cand.push([e,'open']);if(e.t==='swf')cand.push([e,'fuse'])});
   let pick;do{pick=cand[Math.floor(Math.random()*cand.length)]}while(fault&&cand.length>1&&pick[0].uid===fault.uid);
   const keep=st.opts;st=fresh();st.opts=keep;
   fault={uid:pick[0].uid,kind:pick[1],e:pick[0]};
@@ -956,7 +964,7 @@ function newFault(){
   syncTools();lastSig='';step();render();
 }
 function nameOf(e){
-  const what=e.t==='coil'?'La bobine':e.t==='lamp'?'Le voyant':e.t==='fuse'?'Le fusible':e.t==='pno'?'Le pôle de puissance':e.t==='cb'?'Le disjoncteur':'Le contact';
+  const what=e.t==='coil'?'La bobine':e.t==='lamp'?'Le voyant':e.t==='fuse'?'Le fusible':e.t==='swf'?'Le pôle du sectionneur':e.t==='pno'?'Le pôle de puissance':e.t==='cb'?'Le disjoncteur':'Le contact';
   return `${what} ${e.ref}${e.a?' '+e.a+'-'+e.b:e.uid.includes('.')?' (pôle '+e.uid.split('.')[1]+')':''}`;
 }
 const allEls=()=>[...ctrlNet.e,...(powNet?powNet.e:[])];
@@ -1263,6 +1271,7 @@ function roleOf(e){
     case 'coil':return isTimer(e.ref)?`Bobine A1-A2 de ${e.ref} : ses contacts temporisés basculent après le délai réglé (${st.opts.delay} s).`:`Bobine A1-A2 : alimentée, elle actionne tous les contacts de puissance et de commande liés à ${e.ref}.`;
     case 'lamp':return `Voyant${ab} : il signale une mise sous tension, une marche ou un défaut.`;
     case 'fuse':return 'Fusible aM (accompagnement moteur) du sectionneur Q1 : il protège contre les courts-circuits et supporte la pointe de démarrage.';
+    case 'swf':return "Pôle du sectionneur porte-fusibles Q1 avec sa cartouche fusible aM : il isole le circuit (coupure visible, à manœuvrer à vide) et protège contre les courts-circuits. Le fusible aM supporte la pointe de démarrage du moteur.";
     case 'sw':return "Pôle du sectionneur porte-fusibles : il isole le circuit de son alimentation (coupure visible) et porte les fusibles.";
     case 'pno':return `Contact de puissance de ${e.ref} : il établit ou interrompt l'alimentation du moteur.`;
     case 'th':return 'Bilame du relais thermique, un par phase : il protège le moteur contre les surcharges (surintensité faible et longue).';
@@ -1274,6 +1283,7 @@ function roleOf(e){
   return '';
 }
 function stateOf(e){
+  if(e.t==='swf')return 'Position actuelle : '+(act(e)?'fermé':'ouvert')+(st.blown.has(e.uid)?' · fusible fondu':' · fusible en bon état');
   if(['no','nc','sw','pno','cb','dmp'].includes(e.t)){const a=act(e);return 'Position actuelle : '+((e.t==='nc'?!a:a)?'fermé':'ouvert')}
   if(e.t==='coil')return st.on[e.ref]?'Enclenché':'Au repos';
   if(e.t==='lamp')return st.lit[e.ref]?'Allumé':'Éteint';
