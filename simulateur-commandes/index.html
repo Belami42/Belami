@@ -715,6 +715,8 @@ function wc(net,n){
   if(s.size>1)return 'wx';
   return 'w'+[...s][0];
 }
+/* un voyant blanc allumé s'affiche en blanc chaud, visible sur la feuille */
+const litCol=c=>/^#f[0-9a-f]f[0-9a-f]f[0-9a-f]$/i.test(c)?'#ffe066':c;
 const pth=p=>'M'+p.map(q=>q.join(' ')).join('L');
 const CLICK=['pb','sw','cb','dm','su'];
 function sym(e,net){
@@ -756,8 +758,8 @@ function sym(e,net){
       s+=`<text class="ref" x="${x-24}" y="${y+32}" text-anchor="end">${e.ref}</text>`+tn();
       break;}
     case 'lamp':{
-      const on=!!st.lit[e.ref],col=d.col;
-      s+=stubs(16,40)+`<circle class="lamp" cx="${x}" cy="${y+28}" r="12" style="${on?`fill:${col}`:''}"/>`+L(`M${x-8.5} ${y+19.5}l17 17M${x+8.5} ${y+19.5}l-17 17`,'s');
+      const on=!!st.lit[e.ref],col=litCol(d.col);
+      s+=stubs(16,40)+(on?`<circle cx="${x}" cy="${y+28}" r="19" fill="${col}" opacity=".45"/>`:'')+`<circle class="lamp" cx="${x}" cy="${y+28}" r="12" style="${on?`fill:${col}`:''}"/>`+L(`M${x-8.5} ${y+19.5}l17 17M${x+8.5} ${y+19.5}l-17 17`,'s');
       s+=`<text class="ref" x="${x-18}" y="${y+32}" text-anchor="end">${e.ref}</text>`+tn();
       break;}
     case 'gap':{
@@ -844,7 +846,7 @@ function buildPanel(){
     if(d.t==='su')h+=`<div><button class="su" data-su="${r}" aria-pressed="false" aria-label="${r} ${d.name}"></button><label><b>${r}</b>Arrêt d'urgence</label></div>`;
   }
   for(const [r,d] of Object.entries(C.dev)){
-    if(used.has(r)&&d.t==='lamp')h+=`<div><div class="lampv" data-lamp="${r}" style="--c:${d.col}"></div><label><b>${r}</b>${d.name}</label></div>`;
+    if(used.has(r)&&d.t==='lamp')h+=`<div><div class="lampv" data-lamp="${r}" style="--c:${litCol(d.col)}"></div><label><b>${r}</b>${d.name}</label></div>`;
   }
   $('#ctl').innerHTML=h;
   C.therm=C.dev.F1?'F1':dm?'Q1':null;
