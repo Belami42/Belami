@@ -24,3 +24,7 @@ View your app in AI Studio: https://ai.studio/apps/drive/1XrJco5Zp4E8iInRL-5Dk9H
 Le dossier [`simulateur-commandes/`](simulateur-commandes/index.html) contient une page autonome (aucune installation) : ouvrez `simulateur-commandes/index.html` dans un navigateur.
 
 Schémas : contacts NO/NF, démarrage direct, commande deux postes, inverseur de sens de marche, démarrage étoile-triangle. Circuit de commande et de puissance animés, pupitre, relais thermique, courbe de courant, multimètre et mode dépannage (panne cachée à localiser).
+
+### Fiches composants au survol
+
+Survolez un symbole (ou touchez-le sur tablette) pour voir une illustration du composant, son rôle et son état. Pour afficher vos propres photos à la place des dessins, placez-les dans `simulateur-commandes/photos/` avec ces noms : `contacteur.jpg`, `bouton.jpg`, `voyant.jpg`, `fusible.jpg`, `sectionneur.jpg`, `thermique.jpg`, `tempo.jpg`, `moteur.jpg`.
