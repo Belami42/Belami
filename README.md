@@ -29,6 +29,10 @@ Schémas conformes aux fiches Bac Pro MSPC 12 à 15 : contacts NO/NF, démarrage
 
 Survolez un symbole (ou touchez-le sur tablette) pour voir une illustration du composant, son rôle et son état. Pour afficher vos propres photos à la place des dessins, placez-les dans `simulateur-commandes/photos/` avec ces noms : `contacteur.jpg`, `bouton.jpg`, `voyant.jpg`, `fusible.jpg`, `sectionneur.jpg`, `thermique.jpg`, `tempo.jpg`, `moteur.jpg`, `transfo.jpg`, `disjoncteur.jpg`, `disjmoteur.jpg`, `urgence.jpg`.
 
+### Dossier élève
+
+[`simulateur-commandes/dossier.html`](simulateur-commandes/dossier.html) (lien en haut du simulateur) : TD de 8 pages A4 à compléter pendant les activités (symboles, contacts NO/NF, démarrage direct, deux sens, couplages, étoile-triangle, atelier et dépannage, auto-évaluation). Réponses enregistrées dans le navigateur, bouton « Vérifier » par activité, import des exercices validés de l'atelier, impression ou PDF à conserver.
+
 ### Atelier et quiz
 
 - **Atelier** : l'élève construit le circuit de commande branche par branche (contacts en série et en parallèle, bobine ou voyant, branches dérivées), choisit la partie puissance et simule aussitôt. Onze exercices progressifs, du voyant commandé par un bouton à l'étoile-triangle, sont vérifiés automatiquement (indice, solution, travail conservé dans le navigateur).
