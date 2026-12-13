@@ -348,7 +348,7 @@ const P=d=>`<path d="${d}" ${st}/>`;
 const NOc=(x=40)=>P(`M${x} 4V24M${x} 56V76M${x} 56L${x-12} 27`);
 const NCc=(x=40)=>P(`M${x} 4V24H${x+11}M${x} 56V76M${x} 56L${x+12} 22`);
 const SY={
- pno:NOc()+P('M40 18a4 4 0 0 1 0 8'),
+ pno:NOc()+P('M40 18a4 4 0 0 0 0 8'),
  bpno:NOc()+`<path d="M34 42H18" stroke="#222" stroke-width="1.6" stroke-dasharray="4 3"/>`+P('M18 35V49M18 35h5M18 49h5'),
  bpnf:NCc()+`<path d="M45 38H22" stroke="#222" stroke-width="1.6" stroke-dasharray="4 3"/>`+P('M22 31V45M22 31h5M22 45h5'),
  su:NCc()+`<path d="M45 38H22" stroke="#222" stroke-width="1.6" stroke-dasharray="4 3"/>`+P('M22 30V46M21 30a8 8 0 0 0 0 16'),
