@@ -165,6 +165,9 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:6px;border:1px 
 .sbtn{display:flex;gap:4px;justify-content:center}
 .add{display:flex;flex-wrap:wrap;gap:4px;align-items:center;border:1px solid var(--rule);border-radius:8px;padding:4px}
 .add select{min-height:40px;font-size:15px}
+.add.par{outline:2px solid #1c7ed6}
+.slot.tgt{border:2px solid #1c7ed6;background:light-dark(#e7f5ff,#16324a)}
+.wshelp{margin:0;font-size:14px;color:var(--mut)}
 .qz{max-width:860px;margin:0 auto;padding-top:20px;padding-bottom:40px;display:grid;gap:16px}
 .qz h2{font-size:clamp(28px,3.4vw,40px)}
 .themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
@@ -207,6 +210,7 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:6px;border:1px 
       <div><h3 id="wsTitle"></h3><p id="wsGoal"></p><p id="wsHintTxt" class="why"></p></div>
       <div><b>Critères vérifiés</b><ul id="wsRes"></ul></div>
     </div>
+    <p class="wshelp">Pour ajouter un contact : choisissez NO ou NF, puis l'appareil dans « + Ajouter un contact… » : il apparaît aussitôt dans la branche et sur le schéma. Pour un contact en parallèle, cliquez d'abord « ∥ + » sous le contact concerné.</p>
     <div id="wsRungs" style="display:grid;gap:10px"></div>
     <div><button id="wsAdd">+ Ajouter une branche</button></div>
   </section>
@@ -505,7 +509,7 @@ const EXOS=[
 ];
 const ATELIER={id:'atelier',tab:'Atelier',title:'Atelier : construire et simuler ses schémas',
  intro:"Construisez le circuit de commande branche par branche : contacts en série, contacts en parallèle, puis la bobine ou le voyant au bout. Le schéma développé se dessine et se simule aussitôt avec la partie puissance choisie. Les exercices vont du voyant commandé par un bouton jusqu'au démarrage étoile-triangle.",
- steps:["Choisissez un exercice : son niveau, son cahier des charges et sa partie puissance s'affichent.","Dans chaque branche, choisissez un appareil et un type de contact, puis « + série » ; « ∥ + » ajoute un contact en parallèle sur un élément.","Choisissez la charge au bout de la branche : bobine ou voyant.","Une branche peut partir du rail ou d'un point d'une branche précédente (après l'élément n).","Testez au pupitre, puis cliquez « Vérifier mon schéma »."],
+ steps:["Choisissez un exercice : son niveau, son cahier des charges et sa partie puissance s'affichent.","Dans chaque branche, choisissez NO ou NF, puis l'appareil : il s'ajoute aussitôt en série. « ∥ + » sous un contact, puis un appareil, l'ajoute en parallèle.","Choisissez la charge au bout de la branche : bobine ou voyant.","Une branche peut partir du rail ou d'un point d'une branche précédente (après l'élément n).","Testez au pupitre, puis cliquez « Vérifier mon schéma »."],
  keys:["Les contacts sont repérés automatiquement : boutons 1-2 / 3-4, auxiliaires 13-14, 21-22…, temporisés 55-56 / 67-68, relais thermique 95-96 / 97-98.","Le verrouillage électrique et l'auto-maintien se vérifient en simulation réelle, avec la temporisation en temps accéléré.","Votre travail est conservé dans ce navigateur."]};
 CIRCUITS.push(ATELIER);
 const QUIZTAB={id:'quiz',tab:'Quiz'};
@@ -1048,10 +1052,9 @@ function wsRender(){
   const loads=Object.entries(C.dev).filter(([r,d])=>d.t==='km'||d.t==='kt'||d.t==='lamp');
   $('#wsRungs').innerHTML=Rs.map((r,i)=>{
     const from=`<select class="rFrom" data-r="${i}" aria-label="Départ de la branche ${i+1}"><option value="">part du rail (après Q3 et Q1)</option>${Rs.slice(0,i).map((p,j)=>p.slots.map((sl,k)=>`<option value="${j}:${k+1}" ${r.from&&r.from.r===j&&r.from.k===k+1?'selected':''}>part de la branche ${j+1}, après ${sl.map(elLabel).join(' ∥ ')}</option>`).join('')).join('')}</select>`;
-    const slots=r.slots.map((sl,k)=>`<div class="slot">${sl.map((el,j)=>`<div class="chip ${el.t}${C.dev[el.ref]?'':' bad'}">${elLabel(el)}<button data-a="del" data-r="${i}" data-k="${k}" data-j="${j}" aria-label="Retirer ${elLabel(el)}">×</button></div>`).join('')}<div class="sbtn"><button data-a="left" data-r="${i}" data-k="${k}" aria-label="Déplacer à gauche">◀</button><button data-a="par" data-r="${i}" data-k="${k}" title="Ajouter le contact choisi en parallèle">∥ +</button><button data-a="right" data-r="${i}" data-k="${k}" aria-label="Déplacer à droite">▶</button></div></div><span class="wire"></span>`).join('');
-    const pk=(WS.pick&&WS.pick[i])||{};
-    const selDev=pk.dev&&C.dev[pk.dev]?pk.dev:(devs[0]||[''])[0];
-    const add=`<div class="add"><select class="pDev" data-r="${i}" aria-label="Appareil">${devs.map(([r2,d])=>`<option value="${r2}" ${r2===selDev?'selected':''}>${r2} · ${d.name}</option>`).join('')}</select><select class="pTyp" data-r="${i}" aria-label="Type de contact">${typesFor(selDev).map(t=>`<option value="${t}" ${t===pk.typ?'selected':''}>${(C.dev[selDev]||{}).t==='th'?(t==='nc'?'NF 95-96':'NO 97-98'):TYPN[t]}</option>`).join('')}</select><button data-a="ser" data-r="${i}">+ série</button></div>`;
+    const slots=r.slots.map((sl,k)=>`<div class="slot${WS.par&&WS.par.r===i&&WS.par.k===k?' tgt':''}">${sl.map((el,j)=>`<div class="chip ${el.t}${C.dev[el.ref]?'':' bad'}">${elLabel(el)}<button data-a="del" data-r="${i}" data-k="${k}" data-j="${j}" aria-label="Retirer ${elLabel(el)}">×</button></div>`).join('')}<div class="sbtn"><button data-a="left" data-r="${i}" data-k="${k}" aria-label="Déplacer à gauche">◀</button><button data-a="par" data-r="${i}" data-k="${k}" title="Ajouter un contact en parallèle sur celui-ci">∥ +</button><button data-a="right" data-r="${i}" data-k="${k}" aria-label="Déplacer à droite">▶</button></div></div><span class="wire"></span>`).join('');
+    const pk=(WS.pick&&WS.pick[i])||{},typ=pk.typ||'no',par=WS.par&&WS.par.r===i;
+    const add=`<div class="add${par?' par':''}"><select class="pTyp" data-r="${i}" aria-label="Type de contact">${['no','nc','tno','tnc'].map(t=>`<option value="${t}" ${t===typ?'selected':''}>${TYPN[t]}</option>`).join('')}</select><select class="pDev" data-r="${i}" aria-label="Appareil à ajouter"><option value="">${par?'∥ choisir le contact en parallèle…':'+ Ajouter un contact…'}</option>${devs.map(([r2,d])=>`<option value="${r2}">${r2} · ${d.name}</option>`).join('')}</select>${par?`<button data-a="parx" data-r="${i}">Annuler</button>`:''}</div>`;
     const load=`<select class="rLoad" data-r="${i}" aria-label="Charge de la branche ${i+1}"><option value="">— charge —</option>${loads.map(([r2,d])=>{const v=(d.t==='lamp'?'lamp:':'coil:')+r2;return `<option value="${v}" ${r.load&&(r.load.t+':'+r.load.ref)===v?'selected':''}>${d.t==='lamp'?'Voyant':'Bobine'} ${r2} · ${d.name}</option>`}).join('')}</select>`;
     return `<div class="rung"><div class="rh"><b>Branche ${i+1}</b>${from}${Rs.length>1?`<button data-a="rdel" data-r="${i}">Supprimer</button>`:''}</div><div class="rbody"><span class="rail">L</span><span class="wire"></span>${slots}${add}<span class="wire"></span>${load}<span class="wire"></span><span class="rail n">0 V</span></div></div>`;
   }).join('');
@@ -1066,12 +1069,12 @@ function wsApply(){
   (C.opts||[]).forEach(o=>{if(!(o.id in keepOpts))keepOpts[o.id]=o.def});
   buildNets();buildPanel();wsSave();wsRender();lastSig='';step();render();
 }
-function wsPickOf(i){const r=$(`.pDev[data-r="${i}"]`),t=$(`.pTyp[data-r="${i}"]`);if(!r||!r.value)return null;const v=t.value;return E(v.endsWith('nc')?'nc':'no',r.value,v[0]==='t')}
+function wsMake(dev,v){const d=C.dev[dev]||{};if(d.t==='su')v='nc';const tm=v[0]==='t'&&isTimerDev(C.dev,dev);return E(v.endsWith('nc')?'nc':'no',dev,tm)}
 $('#wsRungs').addEventListener('click',e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;
   const i=+b.dataset.r,k=+b.dataset.k,j=+b.dataset.j,a=b.dataset.a;
-  if(a==='ser'){const el=wsPickOf(i);if(el)wsEdit(Rs=>Rs[i].slots.push([el]))}
-  else if(a==='par'){const el=wsPickOf(i);if(el)wsEdit(Rs=>Rs[i].slots[k].push(el))}
+  if(a==='par'){WS.par={r:i,k};wsRender();const s2=$(`.pDev[data-r="${i}"]`);if(s2)s2.focus();return}
+  if(a==='parx'){WS.par=null;wsRender();return}
   else if(a==='del')wsEdit(Rs=>{Rs[i].slots[k].splice(j,1);if(!Rs[i].slots[k].length){Rs[i].slots.splice(k,1);Rs.forEach(x=>{if(x.from&&x.from.r===i&&x.from.k>k)x.from.k--})}});
   else if(a==='left'&&k>0)wsEdit(Rs=>{const s=Rs[i].slots;[s[k-1],s[k]]=[s[k],s[k-1]]});
   else if(a==='right'&&k<rungs()[i].slots.length-1)wsEdit(Rs=>{const s=Rs[i].slots;[s[k+1],s[k]]=[s[k],s[k+1]]});
@@ -1079,7 +1082,9 @@ $('#wsRungs').addEventListener('click',e=>{
 });
 $('#wsRungs').addEventListener('change',e=>{
   const s=e.target,i=+s.dataset.r;
-  if(s.classList.contains('pDev')||s.classList.contains('pTyp')){WS.pick=WS.pick||{};WS.pick[i]={dev:$(`.pDev[data-r="${i}"]`).value,typ:s.classList.contains('pTyp')?s.value:''};wsRender();return}
+  if(s.classList.contains('pTyp')){WS.pick=WS.pick||{};WS.pick[i]={typ:s.value};return}
+  if(s.classList.contains('pDev')){if(!s.value)return;const el=wsMake(s.value,$(`.pTyp[data-r="${i}"]`).value),pr=WS.par&&WS.par.r===i?WS.par.k:null;WS.par=null;
+    wsEdit(Rs=>{if(pr!=null&&Rs[i].slots[pr])Rs[i].slots[pr].push(el);else Rs[i].slots.push([el])});return}
   if(s.classList.contains('rLoad'))wsEdit(Rs=>{Rs[i].load=s.value?{t:s.value.split(':')[0],ref:s.value.split(':')[1]}:null});
   if(s.classList.contains('rFrom'))wsEdit(Rs=>{Rs[i].from=s.value?{r:+s.value.split(':')[0],k:+s.value.split(':')[1]}:null});
 });
