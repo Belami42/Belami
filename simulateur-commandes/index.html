@@ -9,12 +9,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+/* navigateurs anciens (écrans interactifs Android) : thème clair sans light-dark() */
+:root{color-scheme:light;
+--bg:#dfe0db;--ink:#15181b;--mut:#555b61;
+--paper:#ffffff;--rule:#cfd2cb;--door:#c9cbc4;--door2:#b7b9b2;
+--off:#9aa0a7;--sym:#2a2e33;
+--L:#e03131;--N:#1c7ed6;--P1:#a0522d;--P2:#111;--P3:#6b7480;
+--acc:#f5c400;--head:#1d2125;--ok:#2f9e44;--bad:#e03131}
+@supports (color:light-dark(#000,#fff)){
 :root{color-scheme:light dark;
 --bg:light-dark(#dfe0db,#121416);--ink:light-dark(#15181b,#e8eae5);--mut:light-dark(#555b61,#9ca2a8);
 --paper:light-dark(#ffffff,#1a1e22);--rule:light-dark(#cfd2cb,#2e343a);--door:light-dark(#c9cbc4,#23272b);--door2:light-dark(#b7b9b2,#1b1f22);
 --off:light-dark(#9aa0a7,#59616a);--sym:light-dark(#2a2e33,#cfd3d8);
 --L:#e03131;--N:#1c7ed6;--P1:#a0522d;--P2:light-dark(#111,#f1f1f1);--P3:light-dark(#6b7480,#9aa5b1);
 --acc:#f5c400;--head:#1d2125;--ok:#2f9e44;--bad:#e03131}
+}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -550,7 +559,7 @@ function lay(n,col,y0,y1,a,b,o){
   o.w.push({n:a,p:[[x,y0],[x,ya]]});o.w.push({n:b,p:[[x,yb],[x,y1]]});
   let cc=col;
   n.c.forEach(c=>{xs.push(OX+cc*CW+CW/2);lay(c,cc,ya,yb,a,b,o);cc+=c.w});
-  if(xs.length>1){o.w.push({n:a,p:[[xs[0],ya],[xs.at(-1),ya]]});o.w.push({n:b,p:[[xs[0],yb],[xs.at(-1),yb]]});
+  if(xs.length>1){const xl=xs[xs.length-1];o.w.push({n:a,p:[[xs[0],ya],[xl,ya]]});o.w.push({n:b,p:[[xs[0],yb],[xl,yb]]});
   xs.slice(0,-1).forEach(xx=>{o.d.push([xx,ya]);o.d.push([xx,yb])})}
 }
 function buildCtrl(){
