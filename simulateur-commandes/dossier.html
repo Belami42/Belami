@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dossier élève · Schémas de commande</title>
+<meta name="claude:search" content="Dossier élève à compléter, type TD, pour accompagner le simulateur de commandes électriques : reconnaissance des symboles, repérage des bornes, contacts NO et NF, démarrage direct, deux sens de marche, couplage étoile triangle des moteurs, chronogrammes à remplir, mesures au multimètre, dépannage, auto-évaluation. Se remplit à l'écran, se vérifie et s'imprime en PDF.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#15181b;--mut:#5b6167;--rule:#cfd2cb;--paper:#fff;--bg:#dfe0db;--acc:#f5c400;--head:#1d2125;--ok:#2f9e44;--bad:#e03131;--blue:#1c7ed6}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+.bar{position:sticky;top:0;z-index:5;background:var(--head);color:#f2f2ee;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px max(3vw,16px)}
+.bar b{font:700 20px "Barlow Condensed",sans-serif;margin-right:auto}
+.bar a,.bar button{min-height:44px;display:inline-flex;align-items:center;padding:6px 14px;border-radius:6px;border:1px solid #4a5056;background:#2b3035;color:#f2f2ee;text-decoration:none;cursor:pointer;font-weight:600}
+.bar .pr{background:var(--acc);color:#15181b;border-color:var(--acc)}
+.pages{display:grid;gap:22px;justify-items:center;padding:22px 12px 60px}
+.page{background:var(--paper);width:min(100%,210mm);min-height:290mm;padding:12mm 13mm;box-shadow:0 2px 14px #0002;display:flex;flex-direction:column;gap:10px}
+.ph{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);border-bottom:2px solid var(--ink);padding-bottom:4px}
+.ph span:last-child{text-align:right}
+.act{display:flex;align-items:center;gap:10px}
+.num{flex:none;width:44px;height:44px;border-radius:8px;background:var(--acc);display:grid;place-items:center;font:700 26px "Barlow Condensed",sans-serif}
+.act h2{font-size:28px}
+.act p{margin:0;color:var(--mut);font-size:13px}
+.sim{display:inline-block;background:var(--head);color:#fff;border-radius:4px;padding:1px 8px;font-size:12px;font-weight:600}
+.goal{font-size:13px;margin:0;padding:6px 10px;border-left:4px solid var(--blue);background:#e7f5ff}
+ol.do{margin:0;padding-left:20px;font-size:14px}
+.q{display:grid;gap:6px}
+.q h3{font-size:18px;display:flex;gap:6px;align-items:baseline}
+.q h3 i{font-style:normal;color:#fff;background:var(--ink);border-radius:50%;width:22px;height:22px;display:inline-grid;place-items:center;font-size:13px;flex:none}
+select{min-height:34px;border:1px solid #9ea3a8;border-radius:5px;background:#fff;padding:2px 4px;max-width:100%}
+input[type=text],textarea{border:none;border-bottom:1.5px dotted #777;background:#fafaf7;padding:3px 4px;width:100%}
+textarea{resize:vertical;min-height:52px;border:1px solid #bbb;border-radius:4px}
+.ok{outline:2.5px solid var(--ok)!important;background:#ebfbee!important}
+.ko{outline:2.5px solid var(--bad)!important;background:#fff5f5!important}
+.check{justify-self:start;min-height:40px;padding:6px 14px;border-radius:6px;border:1px solid #2f9e44;background:#2f9e44;color:#fff;font-weight:600;cursor:pointer}
+.score{font-weight:700;margin-left:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.retiens{border:2px solid var(--ink);border-radius:8px;padding:8px 12px;font-size:14px;line-height:2}
+.retiens b.t{display:block;font:700 16px "Barlow Condensed",sans-serif;line-height:1.2;margin-bottom:2px}
+.sym{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sym>div{border:1px solid var(--rule);border-radius:6px;padding:4px;display:grid;gap:3px;justify-items:center}
+.sym svg{width:70px;height:70px}
+.sym select{width:100%;font-size:12px}
+.sym .k{font-size:11px;color:var(--mut);justify-self:start}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid #9ea3a8;padding:3px 5px;text-align:center}
+th{background:#f1f3f5;font-weight:600}
+td.l{text-align:left}
+.ch td{padding:0;height:34px}
+.ch td.l{padding:0 6px;font-weight:600;width:84px}
+.ch th{font-size:11px;line-height:1.15;padding:3px 2px;vertical-align:bottom}
+.cell{width:100%;height:34px;border:none;background:#fff;cursor:pointer;display:block;position:relative}
+.cell.on::after{content:"";position:absolute;left:0;right:0;top:6px;bottom:6px;background:var(--blue)}
+.cell.lamp.on::after{left:calc(50% - 11px);right:auto;width:22px;top:6px;bottom:auto;height:22px;border-radius:50%;background:#fcc419;box-shadow:0 0 0 2px #e67700}
+.cell.lamp::before{content:"";position:absolute;left:calc(50% - 11px);top:6px;width:22px;height:22px;border-radius:50%;border:2px solid #868e96;box-sizing:border-box}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+.page[data-sec=a3]{gap:7px}.page[data-sec=a3] .ch td,.page[data-sec=a3] .cell{height:28px}.page[data-sec=a3] .cell.lamp::before,.page[data-sec=a3] .cell.lamp.on::after{top:3px}.page[data-sec=a3] .cell.on:not(.lamp)::after{top:4px;bottom:4px}
+.schem svg{width:100%;height:auto;display:block}
+.plates{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.plate{border:1px solid var(--rule);border-radius:6px;padding:6px;text-align:center}
+.plate svg{width:100%;max-width:220px}
+.slot{cursor:pointer}
+.slot rect.b{fill:transparent;stroke:#adb5bd;stroke-dasharray:3 3}
+.slot.on rect.b{fill:#b87333;stroke:#7a4a1c;stroke-dasharray:none}
+.sm{font-size:12px;color:var(--mut)}
+.cover{justify-content:flex-start}
+.cover h1{font-size:46px}
+.idt{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:end;font-size:16px}
+.ev td,.ev th{padding:5px}
+.ev input{width:18px;height:18px}
+.sign{height:70px;border:1px solid #9ea3a8;border-radius:4px;padding:4px;font-size:12px;color:var(--mut)}
+.done{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;font-size:13px}
+.done label{display:flex;gap:6px;align-items:center}
+@media (max-width:640px){.page{padding:16px 12px;min-height:0}.sym{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.plates,.done{grid-template-columns:minmax(0,1fr)}.ch{display:block;overflow-x:auto}}
+@page{size:A4;margin:0}
+@media print{
+  body{background:#fff}
+  .bar,.check,.score,.noprint{display:none!important}
+  .pages{padding:0;gap:0}
+  .page{box-shadow:none;width:210mm;height:297mm;min-height:0;overflow:hidden;break-after:page}
+  .ok,.ko{outline:none!important;background:none!important}
+  select{appearance:none;border:none;border-bottom:1.5px dotted #777;border-radius:0;padding:0 2px}
+  input[type=text],textarea{background:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>Dossier élève · Schémas de commande</b>
+  <a href="index.html">← Simulateur</a>
+  <button id="bImp">Importer mes résultats de l'atelier</button>
+  <button id="bRaz">Effacer</button>
+  <button id="bPrint" class="pr">Imprimer / PDF</button>
+</div>
+
+<main class="pages" id="pages">
+
+<!-- ===================== PAGE DE GARDE ===================== -->
+<section class="page cover">
+  <div class="ph"><span>Bac Pro MSPC · Électrotechnique</span><span>Dossier à compléter avec le simulateur</span></div>
+  <p class="sim" style="align-self:start;margin-top:30px">TD · Schémas de commande et de puissance</p>
+  <h1>Commander un moteur asynchrone triphasé</h1>
+  <p style="font-size:17px;margin:0">De la lecture des symboles au démarrage étoile-triangle.</p>
+  <div class="idt" style="margin-top:18px">
+    <label for="nom">Nom</label><input type="text" id="nom" data-k="nom">
+    <label for="prenom">Prénom</label><input type="text" id="prenom" data-k="prenom">
+    <label for="classe">Classe</label><input type="text" id="classe" data-k="classe">
+    <label for="date">Date</label><input type="text" id="date" data-k="date">
+  </div>
+  <h3 style="font-size:20px;margin-top:18px">Je serai capable de…</h3>
+  <ul style="margin:0;padding-left:20px">
+    <li>reconnaître et repérer les composants d'un schéma ;</li>
+    <li>expliquer le rôle d'un contact NO, NF, de l'auto-maintien et du verrouillage ;</li>
+    <li>compléter un chronogramme à partir d'une simulation ;</li>
+    <li>choisir le couplage d'un moteur et câbler sa plaque à bornes ;</li>
+    <li>localiser une panne avec un multimètre.</li>
+  </ul>
+  <h3 style="font-size:20px;margin-top:14px">Sommaire</h3>
+  <table>
+    <tr><th>Activité</th><th>Onglet du simulateur</th><th>Résultat</th></tr>
+    <tr><td class="l">1 · Les symboles</td><td>Survol des symboles</td><td id="s-a1"></td></tr>
+    <tr><td class="l">2 · Contacts NO et NF</td><td>Contacts NO / NF</td><td id="s-a2"></td></tr>
+    <tr><td class="l">3 · Démarrage direct</td><td>Démarrage direct</td><td id="s-a3"></td></tr>
+    <tr><td class="l">4 · Deux sens de marche</td><td>Deux sens de marche</td><td id="s-a4"></td></tr>
+    <tr><td class="l">5 · Couplage du moteur</td><td>Quiz · Réseau et couplages</td><td id="s-a5"></td></tr>
+    <tr><td class="l">6 · Démarrage étoile-triangle</td><td>Étoile-triangle</td><td id="s-a6"></td></tr>
+    <tr><td class="l">7 · Atelier et dépannage</td><td>Atelier · Nouvelle panne</td><td id="s-a7"></td></tr>
+  </table>
+  <p class="sm" style="margin-top:auto">Vos réponses sont enregistrées automatiquement dans ce navigateur. « Vérifier » corrige l'activité ; « Imprimer / PDF » produit votre dossier à conserver.</p>
+</section>
+
+<!-- ===================== ACTIVITÉ 1 ===================== -->
+<section class="page" data-sec="a1">
+  <div class="ph"><span data-name></span><span>Activité 1 · Les symboles</span></div>
+  <div class="act"><span class="num">1</span><div><h2>Je reconnais les symboles</h2><p><span class="sim">Simulateur</span> survolez un symbole pour afficher sa fiche.</p></div></div>
+  <p class="goal">Pour chaque symbole, choisissez son nom et la lettre de repère de l'appareil.</p>
+  <div class="sym" id="symGrid"></div>
+  <div class="retiens"><b class="t">Je retiens</b>
+    Un schéma représente toujours les contacts au
+    <select data-k="r1a" data-a="repos"><option></option><option value="repos">repos</option><option value="travail">travail</option></select>
+    : organe non actionné, bobine non
+    <select data-k="r1b" data-a="alimentée"><option></option><option value="alimentée">alimentée</option><option value="coupée">coupée</option></select>.
+    Le transformateur T1 abaisse la tension de 400 V à
+    <select data-k="r1c" data-a="24 V"><option></option><option>230 V</option><option>24 V</option><option>12 V</option></select>
+    et isole la commande de la puissance.
+  </div>
+  <div class="row"><button class="check">Vérifier</button><span class="score"></span></div>
+</section>
+
+<!-- ===================== ACTIVITÉ 2 ===================== -->
+<section class="page" data-sec="a2">
+  <div class="ph"><span data-name></span><span>Activité 2 · Contacts NO et NF</span></div>
+  <div class="act"><span class="num">2</span><div><h2>Contacts à fermeture et à ouverture</h2><p><span class="sim">Onglet « Contacts NO / NF »</span></p></div></div>
+  <ol class="do"><li>Effectuez chaque action au pupitre.</li><li>Cliquez les cases pour allumer les voyants observés.</li></ol>
+  <div class="q"><h3><i>a</i>État des voyants</h3><div class="ch" data-chrono="c2"></div></div>
+  <div class="q"><h3><i>b</i>Complétez</h3>
+    <table>
+      <tr><th>Contact</th><th>Repère des bornes</th><th>Au repos il est…</th></tr>
+      <tr><td class="l">Bouton S1 (marche)</td><td><select data-k="c2a" data-a="3-4"><option></option><option>1-2</option><option>3-4</option><option>13-14</option><option>21-22</option></select></td><td><select data-k="c2b" data-a="ouvert"><option></option><option>ouvert</option><option>fermé</option></select></td></tr>
+      <tr><td class="l">Bouton S2 (arrêt)</td><td><select data-k="c2c" data-a="1-2"><option></option><option>1-2</option><option>3-4</option><option>13-14</option><option>21-22</option></select></td><td><select data-k="c2d" data-a="fermé"><option></option><option>ouvert</option><option>fermé</option></select></td></tr>
+      <tr><td class="l">Contact NO de KA1</td><td><select data-k="c2e" data-a="13-14"><option></option><option>1-2</option><option>3-4</option><option>13-14</option><option>21-22</option></select></td><td><select data-k="c2f" data-a="ouvert"><option></option><option>ouvert</option><option>fermé</option></select></td></tr>
+      <tr><td class="l">Contact NF de KA1</td><td><select data-k="c2g" data-a="21-22"><option></option><option>1-2</option><option>3-4</option><option>13-14</option><option>21-22</option></select></td><td><select data-k="c2h" data-a="fermé"><option></option><option>ouvert</option><option>fermé</option></select></td></tr>
+    </table>
+  </div>
+  <div class="q"><h3><i>c</i>Au multimètre</h3>
+    <p class="sm" style="margin:0">Mode Multimètre : cliquez un fil (COM) puis un autre (V). Indiquez la tension lue.</p>
+    <table>
+      <tr><th>Mesure</th><th>Tension</th></tr>
+      <tr><td class="l">Aux bornes d'un contact fermé</td><td><select data-k="c2i" data-a="0 V"><option></option><option>0 V</option><option>24 V</option><option>400 V</option></select></td></tr>
+      <tr><td class="l">Aux bornes d'un contact ouvert (circuit sous tension)</td><td><select data-k="c2j" data-a="24 V"><option></option><option>0 V</option><option>24 V</option><option>400 V</option></select></td></tr>
+      <tr><td class="l">Aux bornes d'un voyant allumé</td><td><select data-k="c2k" data-a="24 V"><option></option><option>0 V</option><option>24 V</option><option>400 V</option></select></td></tr>
+      <tr><td class="l">Entre deux phases L1 et L2 (puissance)</td><td><select data-k="c2l" data-a="400 V"><option></option><option>0 V</option><option>24 V</option><option>230 V</option><option>400 V</option></select></td></tr>
+    </table>
+  </div>
+  <div class="retiens"><b class="t">Je retiens</b>
+    Un contact <b>NO</b> se
+    <select data-k="r2a" data-a="ferme"><option></option><option>ferme</option><option>ouvre</option></select>
+    quand on l'actionne. Un contact <b>NF</b> s'
+    <select data-k="r2b" data-a="ouvre"><option></option><option>ferme</option><option>ouvre</option></select>.
+    La tension se retrouve aux bornes du contact
+    <select data-k="r2c" data-a="ouvert"><option></option><option>ouvert</option><option>fermé</option></select>.
+  </div>
+  <div class="row"><button class="check">Vérifier</button><span class="score"></span></div>
+</section>
+
+<!-- ===================== ACTIVITÉ 3 ===================== -->
+<section class="page" data-sec="a3">
+  <div class="ph"><span data-name></span><span>Activité 3 · Démarrage direct</span></div>
+  <div class="act"><span class="num">3</span><div><h2>Démarrage direct un sens de marche</h2><p><span class="sim">Onglet « Démarrage direct »</span> fiche 14</p></div></div>
+  <div class="two">
+    <div class="schem"><svg viewBox="0 0 200 290" id="schDirect" style="max-height:78mm"></svg></div>
+    <div class="q"><h3><i>a</i>Repérez les bornes</h3>
+      <table id="repTab"></table>
+    </div>
+  </div>
+  <div class="q"><h3><i>b</i>Chronogramme</h3><p class="sm" style="margin:0">Réalisez les actions dans l'ordre. Cliquez les cases quand l'élément est actif (contacteur enclenché, voyant allumé).</p><div class="ch" data-chrono="c3"></div></div>
+  <div class="q"><h3><i>c</i>Questions</h3>
+    <table>
+      <tr><td class="l">Rôle du contact KM1 13-14 en parallèle sur S2</td><td><select data-k="c3a" data-a="auto"><option></option><option value="auto">auto-maintien</option><option value="verr">verrouillage</option><option value="sig">signalisation</option></select></td></tr>
+      <tr><td class="l">Si on appuie sur S1 et S2 en même temps, le moteur…</td><td><select data-k="c3b" data-a="arret"><option></option><option value="arret">reste arrêté</option><option value="marche">démarre</option></select></td></tr>
+      <tr><td class="l">Quel appareil protège le moteur contre les surcharges ?</td><td><select data-k="c3c" data-a="F1"><option></option><option>Q1</option><option>F1</option><option>KM1</option><option>T1</option></select></td></tr>
+      <tr><td class="l">Pointe de courant au démarrage (courbe du simulateur)</td><td><select data-k="c3d" data-a="6"><option></option><option value="1">≈ In</option><option value="2">≈ 2 × In</option><option value="6">≈ 6 × In</option></select></td></tr>
+    </table>
+  </div>
+  <div class="retiens"><b class="t">Je retiens</b>
+    Les boutons d'arrêt (NF) se câblent en
+    <select data-k="r3a" data-a="série"><option></option><option>série</option><option>parallèle</option></select>,
+    les boutons de marche (NO) en
+    <select data-k="r3b" data-a="parallèle"><option></option><option>série</option><option>parallèle</option></select>.
+    L'arrêt est toujours
+    <select data-k="r3c" data-a="prioritaire"><option></option><option>prioritaire</option><option>secondaire</option></select>.
+  </div>
+  <div class="row"><button class="check">Vérifier</button><span class="score"></span></div>
+</section>
+
+<!-- ===================== ACTIVITÉ 4 ===================== -->
+<section class="page" data-sec="a4">
+  <div class="ph"><span data-name></span><span>Activité 4 · Deux sens de marche</span></div>
+  <div class="act"><span class="num">4</span><div><h2>Inverser le sens de rotation</h2><p><span class="sim">Onglet « Deux sens de marche »</span> fiche 14</p></div></div>
+  <div class="q"><h3><i>a</i>Chronogramme (verrouillages activés)</h3><div class="ch" data-chrono="c4"></div></div>
+  <div class="q"><h3><i>b</i>Expérience : décochez les deux verrouillages</h3>
+    <ol class="do"><li>Démarrez en marche avant (S2).</li><li>Appuyez sur S3.</li></ol>
+    <table>
+      <tr><td class="l">Que se passe-t-il ?</td><td><select data-k="c4a" data-a="cc"><option></option><option value="cc">court-circuit entre phases</option><option value="inv">le moteur change de sens</option><option value="rien">rien</option></select></td></tr>
+      <tr><td class="l">Quel appareil a réagi ?</td><td><select data-k="c4b" data-a="Q1"><option></option><option value="Q1">Q1 (disjoncteur moteur)</option><option value="KM1">KM1</option><option value="T1">T1</option></select></td></tr>
+    </table>
+  </div>
+  <div class="q"><h3><i>c</i>Complétez</h3>
+    <table>
+      <tr><td class="l">Pour inverser le sens, KM2 permute…</td><td><select data-k="c4c" data-a="2"><option></option><option value="2">deux phases</option><option value="3">les trois phases</option><option value="n">le neutre</option></select></td></tr>
+      <tr><td class="l">Le verrouillage électrique utilise les contacts…</td><td><select data-k="c4d" data-a="21-22"><option></option><option value="13-14">13-14</option><option value="21-22">NF 21-22 croisés</option><option value="95-96">95-96</option></select></td></tr>
+      <tr><td class="l">Le disjoncteur moteur Q1 assure la protection…</td><td><select data-k="c4e" data-a="tm"><option></option><option value="t">thermique seulement</option><option value="m">magnétique seulement</option><option value="tm">thermique et magnétique</option></select></td></tr>
+    </table>
+  </div>
+  <div class="q"><h3><i>d</i>Expliquez en une phrase pourquoi on cumule verrouillage électrique et mécanique</h3><textarea data-k="c4t" aria-label="Explication"></textarea></div>
+  <div class="row"><button class="check">Vérifier</button><span class="score"></span></div>
+</section>
+
+<!-- ===================== ACTIVITÉ 5 ===================== -->
+<section class="page" data-sec="a5">
+  <div class="ph"><span data-name></span><span>Activité 5 · Couplage du moteur</span></div>
+  <div class="act"><span class="num">5</span><div><h2>Choisir et réaliser le couplage</h2><p><span class="sim">Quiz « Réseau et couplages »</span> fiche 13</p></div></div>
+  <p class="goal">La 1<sup>re</sup> tension de la plaque signalétique est celle que supporte un enroulement.</p>
+  <div class="q"><h3><i>a</i>Quel couplage ?</h3>
+    <table id="cplTab"></table>
+  </div>
+  <div class="q"><h3><i>b</i>Placez les barrettes</h3><p class="sm" style="margin:0">Cliquez les emplacements en pointillés pour poser ou retirer une barrette.</p>
+    <div class="plates">
+      <div class="plate"><b>Couplage étoile (Y)</b><svg viewBox="0 0 200 130" data-plate="Y"></svg></div>
+      <div class="plate"><b>Couplage triangle (Δ)</b><svg viewBox="0 0 200 130" data-plate="D"></svg></div>
+    </div>
+  </div>
+  <div class="q"><h3><i>c</i>Réseau triphasé 230 / 400 V</h3>
+    <table>
+      <tr><td class="l">Tension entre deux phases (U)</td><td><select data-k="c5a" data-a="400 V"><option></option><option>0 V</option><option>230 V</option><option>400 V</option></select></td></tr>
+      <tr><td class="l">Tension entre phase et neutre (V)</td><td><select data-k="c5b" data-a="230 V"><option></option><option>0 V</option><option>230 V</option><option>400 V</option></select></td></tr>
+      <tr><td class="l">Tension entre neutre et terre</td><td><select data-k="c5c" data-a="0 V"><option></option><option>0 V</option><option>230 V</option><option>400 V</option></select></td></tr>
+    </table>
+  </div>
+  <div class="row"><button class="check">Vérifier</button><span class="score"></span></div>
+</section>
+
+<!-- ===================== ACTIVITÉ 6 ===================== -->
+<section class="page" data-sec="a6">
+  <div class="ph"><span data-name></span><span>Activité 6 · Démarrage étoile-triangle</span></div>
+  <div class="act"><span class="num">6</span><div><h2>Démarrage étoile-triangle</h2><p><span class="sim">Onglet « Étoile-triangle »</span> fiche 15</p></div></div>
+  <p class="goal">KM1 = étoile · KM2 = ligne (avec bloc temporisé) · KM3 = triangle</p>
+  <div class="q"><h3><i>a</i>Chronogramme</h3><div class="ch" data-chrono="c6"></div>
+    <table><tr><th>Phase</th><th>Repos</th><th>Appui S2</th><th>Relâche S2</th><th>Fin tempo</th><th>Appui S1</th></tr>
+      <tr id="cpl6"><td class="l">Couplage</td></tr></table>
+  </div>
+  <div class="q"><h3><i>b</i>Observez la courbe de courant</h3>
+    <table>
+      <tr><td class="l">En étoile, le courant de démarrage est…</td><td><select data-k="c6a" data-a="3"><option></option><option value="3">divisé par 3</option><option value="x3">multiplié par 3</option><option value="=">identique</option></select></td></tr>
+      <tr><td class="l">Le couple de démarrage est…</td><td><select data-k="c6b" data-a="3"><option></option><option value="3">divisé par 3</option><option value="x3">multiplié par 3</option><option value="=">identique</option></select></td></tr>
+      <tr><td class="l">Ce démarrage convient à un moteur…</td><td><select data-k="c6c" data-a="400/660"><option></option><option value="400/660">400/660 V sur réseau 400 V</option><option value="230/400">230/400 V sur réseau 400 V</option></select></td></tr>
+      <tr><td class="l">Pourquoi KM1 et KM3 ne doivent jamais être fermés ensemble ?</td><td><select data-k="c6d" data-a="cc"><option></option><option value="cc">court-circuit</option><option value="lent">le moteur ralentit</option><option value="rien">aucune importance</option></select></td></tr>
+    </table>
+  </div>
+  <div class="q"><h3><i>c</i>Contacts temporisés du bloc de KM2</h3>
+    <table>
+      <tr><th>Contact</th><th>Type</th><th>Il commande…</th></tr>
+      <tr><td>55-56</td><td><select data-k="c6e" data-a="NF"><option></option><option>NO</option><option>NF</option></select></td><td><select data-k="c6f" data-a="KM1"><option></option><option>KM1</option><option>KM2</option><option>KM3</option></select></td></tr>
+      <tr><td>67-68</td><td><select data-k="c6g" data-a="NO"><option></option><option>NO</option><option>NF</option></select></td><td><select data-k="c6h" data-a="KM3"><option></option><option>KM1</option><option>KM2</option><option>KM3</option></select></td></tr>
+    </table>
+  </div>
+  <div class="row"><button class="check">Vérifier</button><span class="score"></span></div>
+</section>
+
+<!-- ===================== ACTIVITÉ 7 ===================== -->
+<section class="page" data-sec="a7">
+  <div class="ph"><span data-name></span><span>Activité 7 · Atelier et dépannage</span></div>
+  <div class="act"><span class="num">7</span><div><h2>Je construis, je dépanne</h2><p><span class="sim">Onglet « Atelier »</span> <span class="sim">Nouvelle panne</span></p></div></div>
+  <div class="q"><h3><i>a</i>Exercices de l'atelier validés</h3>
+    <p class="sm noprint" style="margin:0">Cochez, ou utilisez « Importer mes résultats de l'atelier » en haut de page.</p>
+    <ul class="done" id="doneList"></ul>
+  </div>
+  <div class="q"><h3><i>b</i>Recherche de panne</h3>
+    <ol class="do"><li>Cliquez « Nouvelle panne » sur un schéma.</li><li>Notez le symptôme, vos mesures, puis l'élément défectueux.</li></ol>
+    <table>
+      <tr><th style="width:24%">Schéma</th><th>Symptôme observé</th><th>Élément défectueux</th><th style="width:12%">Nb de mesures</th></tr>
+      <tr><td><input type="text" data-k="p1s" aria-label="Schéma panne 1"></td><td><input type="text" data-k="p1y" aria-label="Symptôme panne 1"></td><td><input type="text" data-k="p1e" aria-label="Élément panne 1"></td><td><input type="text" data-k="p1n" aria-label="Mesures panne 1"></td></tr>
+      <tr><td><input type="text" data-k="p2s" aria-label="Schéma panne 2"></td><td><input type="text" data-k="p2y" aria-label="Symptôme panne 2"></td><td><input type="text" data-k="p2e" aria-label="Élément panne 2"></td><td><input type="text" data-k="p2n" aria-label="Mesures panne 2"></td></tr>
+      <tr><td><input type="text" data-k="p3s" aria-label="Schéma panne 3"></td><td><input type="text" data-k="p3y" aria-label="Symptôme panne 3"></td><td><input type="text" data-k="p3e" aria-label="Élément panne 3"></td><td><input type="text" data-k="p3n" aria-label="Mesures panne 3"></td></tr>
+    </table>
+  </div>
+  <div class="q"><h3><i>c</i>Ma méthode de dépannage</h3>
+    <table>
+      <tr><td class="l">KM1 ne colle pas. Je mesure 24 V aux bornes du contact S1 1-2 (bouton relâché). S1 est…</td><td><select data-k="c7a" data-a="hs"><option></option><option value="hs">défectueux (il devrait être fermé)</option><option value="ok">en bon état</option></select></td></tr>
+      <tr><td class="l">Je mesure 24 V aux bornes A1-A2 mais KM1 ne colle pas. Le défaut est…</td><td><select data-k="c7b" data-a="bob"><option></option><option value="bob">la bobine coupée</option><option value="s2">le bouton S2</option><option value="f1">le relais F1</option></select></td></tr>
+    </table>
+    <div class="row"><button class="check">Vérifier</button><span class="score"></span></div>
+  </div>
+  <h3 style="font-size:20px">Bilan : je m'évalue</h3>
+  <table class="ev" id="evalT">
+    <tr><th class="l" style="text-align:left">Compétence</th><th>😟 Non acquis</th><th>🙂 En cours</th><th>😀 Acquis</th></tr>
+  </table>
+  <div class="two">
+    <div class="sign">Appréciation du professeur</div>
+    <div class="sign">Visa de l'élève</div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const KEY='simcmd-dossier-v1';
+let D=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+
+/* ---------- gabarits injectés ---------- */
+const opt=a=>'<option></option>'+a.map(x=>`<option>${x}</option>`).join('');
+$('#cpl6').insertAdjacentHTML('beforeend',['–','Y','Y','Δ','–'].map((a,i)=>`<td><select data-k="c6y${i}" data-a="${a}" aria-label="Couplage, phase ${i+1}">${opt(['–','Y','Δ'])}</select></td>`).join(''));
+$('#evalT').insertAdjacentHTML('beforeend',['Reconnaître et repérer les composants','Expliquer NO, NF, auto-maintien, verrouillage','Compléter un chronogramme','Choisir un couplage et câbler la plaque à bornes','Localiser une panne au multimètre'].map((c,i)=>`<tr><td class="l">${c}</td>${[0,1,2].map(j=>`<td><input type="radio" name="ev${i}" data-k="ev${i}" value="${j}" aria-label="${c} : niveau ${j+1}"></td>`).join('')}</tr>`).join(''));
+
+/* ---------- symboles ---------- */
+const st='fill="none" stroke="#222" stroke-width="2.2" stroke-linecap="round"';
+const P=d=>`<path d="${d}" ${st}/>`;
+const NOc=(x=40)=>P(`M${x} 4V24M${x} 56V76M${x} 56L${x-12} 27`);
+const NCc=(x=40)=>P(`M${x} 4V24H${x+11}M${x} 56V76M${x} 56L${x+12} 22`);
+const SY={
+ pno:NOc()+P('M40 18a4 4 0 0 0 0 8'),
+ bpno:NOc()+`<path d="M34 42H18" stroke="#222" stroke-width="1.6" stroke-dasharray="4 3"/>`+P('M18 35V49M18 35h5M18 49h5'),
+ bpnf:NCc()+`<path d="M45 38H22" stroke="#222" stroke-width="1.6" stroke-dasharray="4 3"/>`+P('M22 31V45M22 31h5M22 45h5'),
+ su:NCc()+`<path d="M45 38H22" stroke="#222" stroke-width="1.6" stroke-dasharray="4 3"/>`+P('M22 30V46M21 30a8 8 0 0 0 0 16'),
+ coil:P('M40 4V26M40 54V76')+`<rect x="22" y="26" width="36" height="28" ${st}/>`,
+ lamp:P('M40 4V26M40 54V76')+`<circle cx="40" cy="40" r="14" ${st}/>`+P('M30 30l20 20M50 30l-20 20'),
+ swf:P('M40 4V18M34 18h12M40 62V76')+`<g transform="rotate(-22 40 62)">${P('M40 62V20')}<rect x="34" y="30" width="12" height="24" ${st}/></g>`,
+ th:P('M40 4V28H48V52H40V76')+`<rect x="30" y="20" width="26" height="40" ${st}/>`,
+ motor:P('M28 4L32 22M40 4V18M52 4L48 22')+`<circle cx="40" cy="44" r="24" ${st}/><text x="40" y="44" text-anchor="middle" font-size="16" font-weight="700" font-family="Barlow">M</text><text x="40" y="60" text-anchor="middle" font-size="12" font-family="Barlow">3~</text>`,
+ transfo:P('M22 4V22M58 4V22')+P('M22 22'+' a4.5 4.5 0 0 0 9 0'.repeat(4))+P('M18 34H62M18 39H62')+P('M22 51'+' a4.5 4.5 0 0 1 9 0'.repeat(4))+P('M22 51V76M58 51V76'),
+ cb:NOc()+P('M35 19l10 10M45 19l-10 10'),
+ fuse:P('M40 4V76')+`<rect x="32" y="18" width="16" height="44" ${st}/>`
+};
+const NAMES=['Contact de puissance de contacteur','Bouton-poussoir marche (NO)',"Bouton-poussoir arrêt (NF)","Arrêt d'urgence",'Bobine de contacteur','Voyant','Sectionneur porte-fusibles','Relais thermique','Moteur asynchrone triphasé','Transformateur','Disjoncteur','Fusible'];
+const REPS=['KM','S','S','SU','KM','H','Q','F','M','T','Q','F'];
+const ORDER=['th','bpno','lamp','swf','coil','su','motor','cb','pno','transfo','bpnf','fuse'];
+const IDX=['pno','bpno','bpnf','su','coil','lamp','swf','th','motor','transfo','cb','fuse'];
+$('#symGrid').innerHTML=ORDER.map((k,n)=>{const i=IDX.indexOf(k);return `<div><span class="k">${n+1}</span><svg viewBox="0 0 80 80" aria-label="Symbole ${n+1}">${SY[k]}</svg>
+<select data-k="sy${k}" data-a="${NAMES[i]}" aria-label="Nom du symbole ${n+1}">${opt([...NAMES].sort())}</select>
+<select data-k="sr${k}" data-a="${REPS[i]}" aria-label="Repère du symbole ${n+1}">${opt(['F','H','KA','KM','M','Q','S','SU','T'])}</select></div>`}).join('');
+
+/* ---------- schéma de commande du démarrage direct à repérer ---------- */
+(()=>{
+  let s='',x=70;
+  const W=(d,c='#222')=>s+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="2"/>`;
+  const callout=(n,cx,cy)=>s+=`<circle cx="${cx}" cy="${cy}" r="10" fill="#f5c400" stroke="#222"/><text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="12" font-weight="700" font-family="Barlow">${n}</text>`;
+  const lab=(t,lx,ly)=>s+=`<text x="${lx}" y="${ly}" text-anchor="end" font-size="13" font-weight="700" font-family="Barlow Condensed">${t}</text>`;
+  W('M70 6V20');s+=`<text x="76" y="14" font-size="11" font-family="Barlow">24 V</text>`;
+  const nc=(y,ref,n,kind)=>{W(`M${x} ${y}V${y+12}H${x+9}M${x} ${y+34}V${y+44}M${x} ${y+34}L${x+10} ${y+10}`);
+    if(kind==='su')W(`M${x+5} ${y+22}H${x-16}M${x-16} ${y+14}V${y+30}M${x-17} ${y+14}a8 8 0 0 0 0 16`);
+    if(kind==='bp')W(`M${x+5} ${y+22}H${x-16}M${x-16} ${y+15}V${y+29}M${x-16} ${y+15}h5M${x-16} ${y+29}h5`);
+    if(kind==='th')s+=`<rect x="${x-30}" y="${y+16}" width="12" height="12" fill="none" stroke="#222"/>`,W(`M${x+5} ${y+22}H${x-18}`);
+    lab(ref,x-34,y+27);callout(n,x+24,y+22)};
+  nc(20,'SU',1,'su');nc(64,'F1',2,'th');nc(108,'S1',3,'bp');
+  W('M70 152V160M50 160H140M50 160V170M140 160V170');
+  W('M50 170V182M50 204V214M50 204L38 184');W('M45 193H30M30 186V200M30 186h5M30 200h5');lab('S2',24,198);callout(4,66,193);
+  W('M140 170V182M140 204V214M140 204L128 184');lab('KM1',124,198);callout(5,158,193);
+  W('M50 214H140M70 214V230');
+  s+=`<rect x="56" y="230" width="28" height="22" fill="none" stroke="#222" stroke-width="2"/>`;lab('KM1',52,246);callout(6,98,241);
+  W('M70 252V272');s+=`<text x="76" y="286" font-size="11" font-family="Barlow">0 V</text>`;
+  $('#schDirect').innerHTML=s;
+  const A=['1-2','95-96','1-2','3-4','13-14','A1-A2'];
+  $('#repTab').innerHTML='<tr><th>Repère</th><th>Bornes</th></tr>'+A.map((a,i)=>`<tr><td>${i+1}</td><td><select data-k="rp${i}" data-a="${a}" aria-label="Bornes du repère ${i+1}">${opt(['1-2','3-4','13-14','21-22','95-96','97-98','A1-A2','X1-X2'])}</select></td></tr>`).join('');
+})();
+
+/* ---------- tableau des couplages ---------- */
+(()=>{
+  const PL=['127/230 V','230/400 V','400/660 V'],RE=['230 V (127/230)','400 V (230/400)'];
+  const A=[['Y','Δ','Impossible'],['Impossible','Y','Δ']];
+  $('#cplTab').innerHTML='<tr><th>Réseau \\ Plaque moteur</th>'+PL.map(p=>`<th>${p}</th>`).join('')+'</tr>'+RE.map((r,i)=>`<tr><th>${r}</th>${PL.map((p,j)=>`<td><select data-k="cp${i}${j}" data-a="${A[i][j]}" aria-label="Réseau ${r}, plaque ${p}">${opt(['Y','Δ','Impossible'])}</select></td>`).join('')}</tr>`).join('');
+})();
+
+/* ---------- plaques à bornes ---------- */
+const TX=[40,100,160],SLOTS={h0:[40,30,100,30],h1:[100,30,160,30],b0:[40,100,100,100],b1:[100,100,160,100],v0:[40,30,40,100],v1:[100,30,100,100],v2:[160,30,160,100]};
+const PLATE_OK={Y:['h0','h1'],D:['v0','v1','v2']};
+$$('[data-plate]').forEach(svg=>{
+  const id=svg.dataset.plate;let s=`<rect x="8" y="8" width="184" height="114" rx="8" fill="#f1f3f5" stroke="#adb5bd"/>`;
+  for(const [k,[x1,y1,x2,y2]] of Object.entries(SLOTS)){
+    const h=y1===y2,cx=(x1+x2)/2,cy=(y1+y2)/2;
+    s+=`<g class="slot" data-slot="${k}" role="button" tabindex="0" aria-label="Barrette ${k}"><rect class="b" x="${h?cx-24:cx-7}" y="${h?cy-7:cy-24}" width="${h?48:14}" height="${h?14:48}" rx="3"/></g>`;
+  }
+  ['W2','U2','V2'].forEach((t,i)=>s+=`<circle cx="${TX[i]}" cy="30" r="9" fill="url(#none)" stroke="#495057" stroke-width="2" style="fill:#ced4da"/><text x="${TX[i]}" y="${i===1?54:54}" text-anchor="middle" font-size="12" font-weight="700" font-family="Barlow">${t}</text>`);
+  ['U1','V1','W1'].forEach((t,i)=>s+=`<circle cx="${TX[i]}" cy="100" r="9" style="fill:#ced4da" stroke="#495057" stroke-width="2"/><text x="${TX[i]}" y="84" text-anchor="middle" font-size="12" font-weight="700" font-family="Barlow">${t}</text>`);
+  ['L1','L2','L3'].forEach((t,i)=>s+=`<text x="${TX[i]}" y="126" text-anchor="middle" font-size="10" font-family="Barlow" fill="#495057">${t}</text>`);
+  svg.innerHTML=s;
+});
+const plateState=id=>D['pl'+id]||[];
+function drawPlates(){$$('[data-plate]').forEach(svg=>{const on=plateState(svg.dataset.plate);$$('.slot',svg).forEach(g=>g.classList.toggle('on',on.includes(g.dataset.slot)))})}
+const togSlot=g=>{const id=g.closest('svg').dataset.plate,k='pl'+id,a=D[k]||[];D[k]=a.includes(g.dataset.slot)?a.filter(x=>x!==g.dataset.slot):[...a,g.dataset.slot];save();drawPlates();clearMarks(g.closest('section'))};
+document.addEventListener('click',e=>{const g=e.target.closest('.slot');if(g)togSlot(g)});
+document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.slot');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();togSlot(g)}});
+
+/* ---------- chronogrammes ---------- */
+const CH={
+ c2:{cols:['Repos','Appui S1','Appui S2','Appui S3'],rows:[['H1',[0,1,0,0],1],['H2',[1,1,0,1],1],['H3',[0,0,0,1],1],['H4',[1,1,1,0],1]]},
+ c3:{cols:['Repos','Appui S2','Relâche S2','Appui S1','Relâche S1','Appui S2','Surcharge F1'],rows:[['KM1',[0,1,1,0,0,1,0]],['Moteur',[0,1,1,0,0,1,0]],['H1 marche',[0,1,1,0,0,1,0],1],['H2 défaut',[0,0,0,0,0,0,1],1]]},
+ c4:{cols:['Repos','Appui S2','Appui S3','Appui S1','Appui S3','Appui S2'],rows:[['KM1 avant',[0,1,1,0,0,0]],['KM2 arrière',[0,0,0,0,1,1]]]},
+ c6:{cols:['Repos','Appui S2','Relâche S2','Fin tempo','Appui S1'],rows:[['KM1 étoile',[0,1,1,0,0]],['KM2 ligne',[0,1,1,1,0]],['KM3 triangle',[0,0,0,1,0]]]}
+};
+$$('[data-chrono]').forEach(el=>{
+  const id=el.dataset.chrono,c=CH[id];
+  el.innerHTML=`<table><tr><th></th>${c.cols.map((x,i)=>`<th>${i+1}<br>${x}</th>`).join('')}</tr>${c.rows.map(([n,,lamp],r)=>`<tr><td class="l">${n}</td>${c.cols.map((x,j)=>`<td><button class="cell${lamp?' lamp':''}" data-ch="${id}" data-r="${r}" data-c="${j}" aria-label="${n}, ${x}" aria-pressed="false"></button></td>`).join('')}</tr>`).join('')}</table>`;
+});
+function drawChrono(){$$('.cell').forEach(b=>{const v=!!((D['ch'+b.dataset.ch]||{})[b.dataset.r+'_'+b.dataset.c]);b.classList.toggle('on',v);b.setAttribute('aria-pressed',v)})}
+document.addEventListener('click',e=>{const b=e.target.closest('.cell');if(!b)return;const k='ch'+b.dataset.ch,o=D[k]||{},kk=b.dataset.r+'_'+b.dataset.c;o[kk]=o[kk]?0:1;D[k]=o;save();drawChrono();b.classList.remove('ok','ko')});
+
+/* ---------- atelier ---------- */
+const EXN=['Commander un voyant','Le contact à ouverture','Fonctions ET et OU','Le contacteur auxiliaire','Marche-arrêt avec auto-maintien','Voyants marche et défaut','Commande depuis deux postes',"Arrêt d'urgence",'Signalisation temporisée','Deux sens de marche','Démarrage étoile-triangle'];
+const EXI=['voyant','nf','et-ou','relais','automaintien','signalisation','deux-postes','urgence','tempo','deux-sens','yd'];
+const LV=[1,1,2,2,3,3,4,4,4,5,6];
+$('#doneList').innerHTML=EXN.map((n,i)=>`<li><label><input type="checkbox" data-k="ex_${EXI[i]}"> <span>Niv. ${LV[i]} · ${n}</span></label></li>`).join('');
+$('#bImp').onclick=()=>{
+  let w=null;try{w=JSON.parse(localStorage.getItem('simcmd-atelier-v1'))}catch(e){}
+  const done=(w&&w.done)||[];
+  EXI.forEach(id=>{D['ex_'+id]=done.includes(id)});save();fill();
+  alert(done.length?`${done.length} exercice(s) validé(s) importé(s) depuis l'atelier.`:"Aucun exercice validé trouvé : ouvrez l'atelier du simulateur dans ce même navigateur et validez des exercices.");
+};
+
+/* ---------- remplissage et sauvegarde ---------- */
+function fill(){
+  $$('[data-k]').forEach(el=>{
+    const v=D[el.dataset.k];if(v==null)return;
+    if(el.type==='checkbox')el.checked=!!v;else if(el.type==='radio')el.checked=String(v)===el.value;else el.value=v;
+  });
+  drawChrono();drawPlates();names();
+}
+function names(){const n=[D.prenom,D.nom].filter(Boolean).join(' ')+(D.classe?' · '+D.classe:'');$$('[data-name]').forEach(s=>s.textContent=n||'Nom : ………………… Classe : ……')}
+document.addEventListener('input',e=>{
+  const el=e.target;if(!el.dataset||!el.dataset.k)return;
+  D[el.dataset.k]=el.type==='checkbox'?el.checked:el.value;save();el.classList.remove('ok','ko');
+  if(['nom','prenom','classe'].includes(el.dataset.k))names();
+});
+document.addEventListener('change',e=>{const el=e.target;if(el.type==='radio'){D[el.dataset.k]=el.value;save()}});
+
+/* ---------- correction ---------- */
+function clearMarks(sec){$$('.ok,.ko',sec).forEach(x=>x.classList.remove('ok','ko'))}
+function check(sec){
+  let ok=0,n=0;
+  $$('select[data-a]',sec).forEach(s=>{n++;const g=s.value===s.dataset.a;if(g)ok++;s.classList.toggle('ok',g);s.classList.toggle('ko',!g)});
+  $$('[data-chrono]',sec).forEach(el=>{const id=el.dataset.chrono,c=CH[id],o=D['ch'+id]||{};
+    const empty=!Object.values(o).some(Boolean);
+    c.rows.forEach(([,exp],r)=>exp.forEach((v,j)=>{n++;const b=$(`.cell[data-ch="${id}"][data-r="${r}"][data-c="${j}"]`),g=!empty&&!!o[r+'_'+j]===!!v;if(g)ok++;b.classList.toggle('ok',g);b.classList.toggle('ko',!g)}))});
+  $$('[data-plate]',sec).forEach(svg=>{n+=2;const id=svg.dataset.plate,on=plateState(id).slice().sort().join(),g=on===PLATE_OK[id].slice().sort().join();if(g)ok+=2;svg.closest('.plate').classList.toggle('ok',g);svg.closest('.plate').classList.toggle('ko',!g)});
+  const sc=$('.score',sec);sc.textContent=`${ok} / ${n}`+(ok===n?' · Parfait !':ok>=n*.7?' · Bien, corrigez les cases rouges.':' · Retournez au simulateur et corrigez les cases rouges.');
+  sc.style.color=ok===n?'var(--ok)':'inherit';
+  D['score_'+sec.dataset.sec]=`${ok} / ${n}`;save();summary();
+}
+function summary(){['a1','a2','a3','a4','a5','a6'].forEach(a=>{$('#s-'+a).textContent=D['score_'+a]||''});
+  const nd=EXI.filter(id=>D['ex_'+id]).length;$('#s-a7').textContent=D['score_a7']?D['score_a7']+(nd?` · ${nd} exercices`:''):(nd?`${nd} exercices`:'')}
+document.addEventListener('click',e=>{const b=e.target.closest('.check');if(b)check(b.closest('section'))});
+$('#bPrint').onclick=()=>print();
+$('#bRaz').onclick=()=>{if(confirm('Effacer toutes les réponses de ce dossier ?')){D={};save();location.reload()}};
+
+fill();summary();
+}
+</script>
+</body>
+</html>
