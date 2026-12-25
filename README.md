@@ -29,6 +29,10 @@ Schémas conformes aux fiches Bac Pro MSPC 12 à 15 : contacts NO/NF, démarrage
 
 Survolez un symbole (ou touchez-le sur tablette) pour voir une illustration du composant, son rôle et son état. Pour afficher vos propres photos à la place des dessins, placez-les dans `simulateur-commandes/photos/` avec ces noms : `contacteur.jpg`, `bouton.jpg`, `voyant.jpg`, `fusible.jpg`, `sectionneur.jpg`, `thermique.jpg`, `tempo.jpg`, `moteur.jpg`, `transfo.jpg`, `disjoncteur.jpg`, `disjmoteur.jpg`, `urgence.jpg`.
 
+### Ohmmètre : contrôles de continuité
+
+Le bouton **Ohmmètre** permet de mesurer des résistances, uniquement hors tension (Q1 ouvert) : la mesure est refusée sous tension et l'ohmmètre est retiré si l'on referme Q1. Un clic maintient un bouton enfoncé ; un clic sur une bobine enfonce le contacteur à la main. La carte « Contrôles de continuité » liste les mesures à faire pour le schéma (bobines, contacts NO/NF au repos et actionnés, F1 95-96, primaire de T1, moteur) et les coche ; une valeur anormale est signalée « élément suspect », ce qui sert aussi en mode dépannage.
+
 ### Dossier élève
 
 [`simulateur-commandes/dossier.html`](simulateur-commandes/dossier.html) (lien en haut du simulateur) : TD de 8 pages A4 à compléter pendant les activités (symboles, contacts NO/NF, démarrage direct, deux sens, couplages, étoile-triangle, atelier et dépannage, auto-évaluation). Réponses enregistrées dans le navigateur, bouton « Vérifier » par activité, import des exercices validés de l'atelier, impression ou PDF à conserver. Version Word (élève et corrigé professeur) dans [`simulateur-commandes/documents/`](simulateur-commandes/documents).

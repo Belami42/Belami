@@ -142,6 +142,14 @@ input[type=range]{width:100%;accent-color:#1c7ed6;height:32px}
 #tipS:empty{display:none}
 .su{width:64px;height:64px;border-radius:50%;border:6px solid #f5c400;background:radial-gradient(circle at 40% 35%,#ff6b6b,#a51111);cursor:pointer;box-shadow:0 5px 0 #0005;touch-action:none}
 .su.on{transform:translateY(4px);box-shadow:0 1px 0 #0005}
+.ohml{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.ohml li{padding:4px 0 4px 26px;position:relative;border-bottom:1px solid var(--rule)}
+.ohml li::before{content:'';position:absolute;left:2px;top:8px;width:14px;height:14px;border-radius:50%;border:2px solid var(--off)}
+.ohml li.ok::before{background:var(--ok);border-color:var(--ok)}
+.ohml li.ko::before{background:var(--bad);border-color:var(--bad)}
+.ohml small{display:block;color:var(--mut)}
+#ohmBox .sm{font-size:13px;color:var(--mut);margin:4px 0 0}
+.coil.man{fill:#ffe8cc;stroke-dasharray:4 2}
 .gap{fill:none;stroke:#e8590c;stroke-width:1.6;stroke-dasharray:4 3}
 .ws{padding-top:4px;padding-bottom:12px;display:grid;gap:12px}
 .wsbar{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
@@ -225,7 +233,8 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:6px;border:1px 
   </section>
   <div class="tool">
     <button id="bPot" aria-pressed="true">Potentiels</button>
-    <button id="bMeter" aria-pressed="false">Multimètre</button>
+    <button id="bMeter" aria-pressed="false">Voltmètre</button>
+    <button id="bOhm" aria-pressed="false">Ohmmètre</button>
     <div class="meter" id="meterBox" hidden><b id="mv">—</b><span id="mtxt">Cliquez un fil : pointe noire (COM)</span></div>
     <button id="bFault">Nouvelle panne</button>
     <button id="bDesig" aria-pressed="false" hidden>Désigner l'élément défectueux</button>
@@ -264,6 +273,7 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:6px;border:1px 
         <h3 style="font-size:16px;margin:10px 0 4px">Courant de ligne (10 s)</h3>
         <canvas id="chart" height="120"></canvas>
       </div>
+      <div class="card" id="ohmBox" hidden><h3>Contrôles de continuité</h3><p class="sm" id="ohmHelp"></p><ul class="ohml" id="ohmList"></ul></div>
       <div class="card" id="optBox"></div>
       <div class="card"><h3>Journal</h3><ol id="log"></ol></div>
     </aside>
@@ -528,7 +538,7 @@ let C,ctrlNet,powNet,st,sol={},mode='',showPot=true,t0=performance.now(),samples
 const simNow=()=>VT!=null?VT:performance.now();
 function fresh(){
   const o={};(C.opts||[]).forEach(x=>o[x.id]=x.def);
-  return {on:{Q1:true,Q2:true,Q3:true},pressed:{},latched:{},tripped:{},heat:0,kt0:{},ktDone:{},lit:{},blown:new Set(),faults:{},mot:{spd:0,I:0},mev:{},over:false,opts:st&&st.cid===C.id?st.opts:o,cid:C.id,probes:[],meas:0,tries:0};
+  return {on:{Q1:true,Q2:true,Q3:true},pressed:{},latched:{},tripped:{},heat:0,kt0:{},ktDone:{},lit:{},blown:new Set(),faults:{},mot:{spd:0,I:0},mev:{},over:false,opts:st&&st.cid===C.id?st.opts:o,cid:C.id,probes:[],meas:0,tries:0,manual:{},ohm:{}};
 }
 
 /* ---------- mise en page automatique du circuit de commande ---------- */
@@ -612,7 +622,7 @@ function act(e){
     case 'pb':return !!st.pressed[e.ref];
     case 'su':return !!st.latched[e.ref];
     case 'th':return !!st.tripped[e.ref];
-    default:return !!st.on[e.ref];
+    default:return !!st.on[e.ref]||!!st.manual[e.ref];
   }
 }
 const isLoad=e=>['coil','lamp','wind','m3','t1'].includes(e.t);
@@ -766,8 +776,8 @@ function sym(e,net){
       s+=lab()+(net==='c'?tn():'');
       break;}
     case 'coil':{
-      const on=!!st.on[e.ref];
-      s+=stubs(17,39)+`<rect class="coil${on?' on':''}" x="${x-17}" y="${y+17}" width="34" height="22"/>`;
+      const on=!!st.on[e.ref],man=!on&&!!st.manual[e.ref];
+      s+=stubs(17,39)+`<rect class="coil${on?' on':''}${man?' man':''}" x="${x-17}" y="${y+17}" width="34" height="22"/>`;
       if(isTimer(e.ref)){if(d.t==='kt')s+=L(`M${x-17} ${y+17}l8 22M${x-9} ${y+17}l-8 22`,'s');s+=`<rect x="${x-17}" y="${y+42}" width="34" height="4" fill="var(--rule)"/><rect id="kt-${e.ref}" x="${x-17}" y="${y+42}" width="0" height="4" fill="#1c7ed6"/>`}
       s+=`<text class="ref" x="${x-24}" y="${y+32}" text-anchor="end">${e.ref}</text>`+tn();
       break;}
@@ -828,7 +838,7 @@ function drawNet(net,key){
   net.g.forEach(([gx,gy])=>h+=`<path class="s" d="M${gx} ${gy}v6M${gx-9} ${gy+6}h18M${gx-6} ${gy+10}h12M${gx-3} ${gy+14}h6"/>`);
   net.e.forEach(e=>h+=sym(e,key));
   net.t.forEach(t=>h+=`<text class="${t.c}" x="${t.x}" y="${t.y}" text-anchor="${t.an==='start'?'start':t.an==='end'?'end':'middle'}">${t.s}</text>`);
-  if(mode==='meter')net.w.forEach(w=>h+=`<path class="whit" data-n="${w.n}" data-net="${key}" d="${pth(w.p)}"/>`);
+  if(mode==='meter'||mode==='ohm')net.w.forEach(w=>h+=`<path class="whit" data-n="${w.n}" data-net="${key}" d="${pth(w.p)}"/>`);
   st.probes.forEach((p,i)=>{if(p.net===key)h+=`<circle class="probe" cx="${p.x}" cy="${p.y}" r="7" fill="${i?'#e03131':'#15181b'}"/>`});
   return h;
 }
@@ -842,7 +852,7 @@ function draw(){
   svg.innerHTML=h;
 }
 function render(){
-  const sig=JSON.stringify([st.on,st.pressed,st.latched,st.tripped,st.ktDone,[...st.blown],st.lit,st.mev,showPot,mode,st.probes,st.opts,ctrlNet.W,ctrlNet.H,ctrlNet.e.length]);
+  const sig=JSON.stringify([st.manual,st.on,st.pressed,st.latched,st.tripped,st.ktDone,[...st.blown],st.lit,st.mev,showPot,mode,st.probes,st.opts,ctrlNet.W,ctrlNet.H,ctrlNet.e.length]);
   if(sig===lastSig)return;
   lastSig=sig;
   draw();
@@ -903,7 +913,9 @@ function press(r,on){
 function toggleSU(r){st.latched[r]=!st.latched[r];log(st.latched[r]?`${r} enfoncé : arrêt d'urgence verrouillé`:`${r} déverrouillé (rotation de la tête)`,st.latched[r]);step();render()}
 function toggleQ1(){
   if(!st.on.Q1&&st.tripped.Q1&&C.therm==='Q1'){log('Q1 est déclenché : réarmez-le (bouton Réarmer) avant de le refermer',1);return}
-  st.on.Q1=!st.on.Q1;log(`Q1 ${st.on.Q1?'fermé : installation sous tension':'ouvert : installation hors tension'}`);step();render();
+  st.on.Q1=!st.on.Q1;log(`Q1 ${st.on.Q1?'fermé : installation sous tension':'ouvert : installation hors tension'}`);
+  if(st.on.Q1&&mode==='ohm'){leaveOhm();setMsg("Installation remise sous tension : l'ohmmètre a été retiré. On ne mesure jamais une résistance sous tension.")}
+  step();render();if(mode==='ohm')ohmList();
 }
 function toggleCB(r){st.on[r]=!st.on[r];log(`${r} ${st.on[r]?'fermé':'ouvert'}`);step();render()}
 
@@ -937,8 +949,10 @@ function setMsg(s,good){$('#msg').textContent=s;$('#msg').className=good?'good':
 function syncTools(){
   $('#bPot').setAttribute('aria-pressed',showPot);
   $('#bMeter').setAttribute('aria-pressed',mode==='meter');
+  $('#bOhm').setAttribute('aria-pressed',mode==='ohm');
+  $('#ohmBox').hidden=mode!=='ohm';if(mode==='ohm')ohmList();
   $('#bDesig').setAttribute('aria-pressed',mode==='desig');
-  $('#meterBox').hidden=mode!=='meter';
+  $('#meterBox').hidden=mode!=='meter'&&mode!=='ohm';
   $('#bDesig').hidden=!fault;$('#bSol').hidden=!fault;
   $('#bFault').textContent=fault?'Autre panne':'Nouvelle panne';
 }
@@ -954,6 +968,102 @@ function measureV(){
   st.meas++;
   $('#mv').textContent=v+' V';
   $('#mtxt').textContent='Mesure n° '+st.meas+'. Cliquez un fil pour recommencer.';
+}
+
+/* ---------- ohmmètre : contrôles de continuité hors tension ---------- */
+const OHR={coilKM:85,coilKA:150,coilKT:200,lamp:450,t1p:28,t1s:0.8,wind:3.2};
+const coilR=r=>{const d=C.dev[r]||{};return d.t==='kt'?OHR.coilKT:r.startsWith('KA')?OHR.coilKA:OHR.coilKM};
+function ohmGraph(net,key){
+  const par=new Map(),find=x=>{if(!par.has(x))par.set(x,x);while(par.get(x)!==x){par.set(x,par.get(par.get(x)));x=par.get(x)}return x};
+  net.nodes.forEach(find);const res=[];
+  net.e.forEach(e=>{
+    const f=st.faults[e.uid];
+    if(e.t==='coil'){if(f!=='cut')res.push([e.na,e.nb,coilR(e.ref)]);return}
+    if(e.t==='lamp'){if(f!=='cut')res.push([e.na,e.nb,OHR.lamp]);return}
+    if(e.t==='t1'){res.push([e.na,e.nb,OHR.t1p]);return}
+    if(e.t==='wind'){res.push([e.na,e.nb,OHR.wind]);return}
+    if(e.t==='m3'){const [u,v,w]=e.ns;res.push([u,v,OHR.wind],[v,w,OHR.wind],[w,u,OHR.wind]);return}
+    if(e.t==='gap')return;
+    if(conducts(e)){find(e.na);find(e.nb);par.set(find(e.na),find(e.nb))}
+  });
+  if(key==='c')res.push(['L','N',OHR.t1s]); // secondaire de T1
+  return {find,res};
+}
+function ohmBetween(key,a,b){
+  const g=ohmGraph(key==='c'?ctrlNet:powNet,key),A=g.find(a),B=g.find(b);
+  if(A===B)return 0;
+  const adj=new Map(),add=(x,y,r)=>{if(!adj.has(x))adj.set(x,[]);adj.get(x).push([y,r])};
+  g.res.forEach(([x,y,r])=>{const X=g.find(x),Y=g.find(y);if(X!==Y){add(X,Y,r);add(Y,X,r)}});
+  const seen=new Set([A]),q=[A];while(q.length){const x=q.shift();(adj.get(x)||[]).forEach(([y])=>{if(!seen.has(y)){seen.add(y);q.push(y)}})}
+  if(!seen.has(B))return Infinity;
+  const ids=[...seen].filter(x=>x!==B),ix=new Map(ids.map((x,i)=>[x,i])),n=ids.length;
+  const M=ids.map(()=>new Array(n+1).fill(0));
+  g.res.forEach(([x,y,r])=>{const X=g.find(x),Y=g.find(y);if(X===Y||!seen.has(X))return;const c=1/r;
+    if(ix.has(X))M[ix.get(X)][ix.get(X)]+=c;if(ix.has(Y))M[ix.get(Y)][ix.get(Y)]+=c;
+    if(ix.has(X)&&ix.has(Y)){M[ix.get(X)][ix.get(Y)]-=c;M[ix.get(Y)][ix.get(X)]-=c}});
+  M[ix.get(A)][n]=1;
+  for(let i=0;i<n;i++){let p=i;for(let k=i+1;k<n;k++)if(Math.abs(M[k][i])>Math.abs(M[p][i]))p=k;[M[i],M[p]]=[M[p],M[i]];
+    for(let k=0;k<n;k++){if(k===i||!M[i][i])continue;const f=M[k][i]/M[i][i];for(let j=i;j<=n;j++)M[k][j]-=f*M[i][j]}}
+  const ia=ix.get(A);return M[ia][n]/M[ia][ia];
+}
+const fmtR=r=>r===Infinity?'OL':r<0.05?'0,0 Ω':r>=1000?(r/1000).toFixed(2).replace('.',',')+' kΩ':(r<10?r.toFixed(1):Math.round(r)).toString().replace('.',',')+' Ω';
+const sameR=(a,b)=>a===b||(a!==Infinity&&b!==Infinity&&Math.abs(a-b)<=Math.max(0.05,b*0.05));
+/* valeur attendue : même mesure sur le circuit sain, dans l'état demandé */
+function ohmExpect(c){
+  const sv=[st.pressed,st.manual,st.faults,st.tripped];
+  st.pressed=Object.assign({},c.st.pressed);st.manual=Object.assign({},c.st.manual);st.faults={};st.tripped={};
+  try{return ohmBetween(c.net,c.ns[0],c.ns[1])}finally{[st.pressed,st.manual,st.faults,st.tripped]=sv}
+}
+const stateIs=x=>{const on=o=>Object.keys(o).filter(k=>o[k]).sort().join();return on(st.pressed)===on(x.pressed)&&on(st.manual)===on(x.manual)};
+function ohmChecks(){
+  const L=[{id:'cons',t:'Consigner : ouvrir Q1 (hors tension)',auto:1}],els=ctrlNet.e,seen=new Set(),REP={pressed:{},manual:{}};
+  const dev=e=>C.dev[e.ref]||{},add=(id,net,ns,t,stt)=>L.push({id,net,ns,t,st:stt||REP});
+  els.filter(e=>e.t==='coil').forEach(e=>{if(seen.has(e.ref)||seen.size>2)return;seen.add(e.ref);add('b'+e.uid,'c',[e.na,e.nb],`Bobine ${e.ref} (A1-A2)`)});
+  const nc=els.find(e=>e.t==='nc'&&dev(e).t==='pb'),no=els.find(e=>e.t==='no'&&dev(e).t==='pb'&&!e.tm);
+  const P=r=>({pressed:{[r]:true},manual:{}}),M=r=>({pressed:{},manual:{[r]:true}});
+  if(nc){add('nc0'+nc.uid,'c',[nc.na,nc.nb],`${nc.ref} ${nc.a}-${nc.b} au repos`);add('nc1'+nc.uid,'c',[nc.na,nc.nb],`${nc.ref} ${nc.a}-${nc.b} maintenu appuyé`,P(nc.ref))}
+  if(no){add('no0'+no.uid,'c',[no.na,no.nb],`${no.ref} ${no.a}-${no.b} au repos`);add('no1'+no.uid,'c',[no.na,no.nb],`${no.ref} ${no.a}-${no.b} maintenu appuyé`,P(no.ref))}
+  const am=els.find(e=>e.t==='no'&&dev(e).t==='km'&&!e.tm);
+  if(am){add('am0'+am.uid,'c',[am.na,am.nb],`${am.ref} ${am.a}-${am.b} au repos`);add('am1'+am.uid,'c',[am.na,am.nb],`${am.ref} ${am.a}-${am.b}, contacteur enfoncé à la main`,M(am.ref))}
+  const th=els.find(e=>e.t==='nc'&&dev(e).t==='th');
+  if(th)add('th'+th.uid,'c',[th.na,th.nb],`${th.ref} ${th.a}-${th.b} (relais armé)`);
+  if(powNet){
+    const t1=powNet.e.find(e=>e.t==='t1');if(t1)add('t1','p',[t1.na,t1.nb],'Primaire de T1');
+    const m3=powNet.e.find(e=>e.t==='m3'),w=powNet.e.find(e=>e.t==='wind');
+    if(m3)add('m3','p',[m3.ns[0],m3.ns[1]],'Moteur M1 entre U et V');
+    if(w)add('w','p',[w.na,w.nb],'Enroulement M1 U1-U2');
+  }
+  L.forEach(c=>{if(!c.auto){c.exp=ohmExpect(c);c.t+=' : '+(c.exp===Infinity?'OL (ouvert)':c.exp<1?'0 Ω (continuité)':'≈ '+fmtR(c.exp))}});
+  return L;
+}
+function ohmList(){
+  const L=ohmChecks();
+  $('#ohmHelp').textContent=st.on.Q1?'Commencez par ouvrir Q1 : on ne mesure jamais une résistance sous tension.':'Posez les deux pointes sur les fils de part et d\'autre de l\'élément. Un bouton se maintient d\'un clic ; un clic sur une bobine enfonce le contacteur à la main.';
+  $('#ohmList').innerHTML=L.map(c=>{const r=c.auto?{ok:!st.on.Q1}:st.ohm[c.id];return `<li class="${r?(r.ok?'ok':'ko'):''}">${c.t}${r&&!r.ok&&r.v!=null?`<small>Mesuré : ${fmtR(r.v)} · élément suspect</small>`:''}</li>`}).join('');
+  const L2=L.filter(c=>!c.auto),done=L2.filter(c=>st.ohm[c.id]&&st.ohm[c.id].ok).length;
+  if(L2.length&&done===L2.length&&!st.ohmDone){st.ohmDone=1;setMsg(`Bravo : les ${done} contrôles de continuité sont réalisés.`,true);log('Contrôles de continuité terminés')}
+}
+function measureR(){
+  const [a,b]=st.probes;
+  if(!b){$('#mv').textContent='—';$('#mtxt').textContent='Pointe noire posée (COM). Cliquez un second fil (Ω).';return}
+  if(a.net!==b.net){$('#mv').textContent='—';$('#mtxt').textContent='Les deux pointes doivent être sur le même circuit (puissance ou commande).';return}
+  const s=a.net==='c'?sol.c:sol.p;
+  if(st.on.Q1||s.pot(a.n).size||s.pot(b.n).size){$('#mv').textContent='⚠';$('#mtxt').textContent=st.on.Q1?'Mesure interdite sous tension : ouvrez Q1 (consignation) avant d\'utiliser l\'ohmmètre.':'Ce point est encore sous tension (en amont de Q1) : mesure interdite.';log('Ohmmètre : tentative de mesure sous tension',1);return}
+  const r=ohmBetween(a.net,a.n,b.n);st.meas++;
+  $('#mv').textContent=fmtR(r)+(r<1?' ♪':'');
+  $('#mtxt').textContent=(r===Infinity?'Circuit ouvert (pas de continuité).':r<1?'Continuité : le buzzer sonne.':'Résistance d\'un récepteur.')+' Mesure n° '+st.meas+'.';
+  const key=[a.n,b.n].sort().join('|');
+  ohmChecks().forEach(c=>{if(c.auto||c.net!==a.net||[...c.ns].sort().join('|')!==key||!stateIs(c.st))return;st.ohm[c.id]={ok:sameR(r,c.exp),v:r}});
+  ohmList();
+}
+function leaveOhm(){
+  mode='';st.probes=[];
+  for(const r in st.pressed)st.pressed[r]=false;st.manual={};
+  syncTools();
+}
+function toggleManual(r){
+  if(st.on.Q1)return;st.manual[r]=!st.manual[r];
+  log(`${r} ${st.manual[r]?'enfoncé à la main (contrôle hors tension)':'relâché'}`);step();render();
 }
 
 /* ---------- pannes ---------- */
@@ -1404,6 +1514,7 @@ $('#tabs').innerHTML=[...CIRCUITS,QUIZTAB].map(c=>`<button data-id="${c.id}">${c
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){load(b.dataset.id);b.scrollIntoView({block:'nearest',inline:'nearest'})}});
 $('#ctl').addEventListener('pointerdown',e=>{
   const b=e.target.closest('[data-pb]');
+  if(b&&mode==='ohm'){e.preventDefault();press(b.dataset.pb,!st.pressed[b.dataset.pb]);return}
   if(b){e.preventDefault();ptr.add(b.dataset.pb);press(b.dataset.pb,true);return}
   const u=e.target.closest('[data-su]');if(u){e.preventDefault();toggleSU(u.dataset.su);return}
   if(e.target.closest('#q1'))toggleQ1();
@@ -1420,12 +1531,13 @@ const release=()=>{ptr.forEach(r=>press(r,false));ptr.clear()};
 addEventListener('pointerup',release);addEventListener('pointercancel',release);addEventListener('blur',release);
 $('#sheets').addEventListener('pointerdown',e=>{
   const svg=e.target.closest('svg');if(!svg)return;
-  if(mode==='meter'){
-    const w=e.target.closest('[data-n]');if(!w)return;
+  const w0=e.target.closest('[data-n]');
+  if(mode==='meter'||(mode==='ohm'&&w0)){
+    const w=w0;if(!w)return;
     const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(w.closest('g.net').getScreenCTM().inverse());
     const pr={net:w.dataset.net,n:w.dataset.n,x:p.x,y:p.y};
     st.probes=st.probes.length===1?[st.probes[0],pr]:[pr];
-    if(st.probes.length===1){$('#mv').textContent='—';$('#mtxt').textContent='Pointe noire posée. Cliquez un second fil (V).'}else measureV();
+    if(st.probes.length===1){$('#mv').textContent='—';$('#mtxt').textContent='Pointe noire posée. Cliquez un second fil.'}else if(mode==='ohm')measureR();else measureV();
     render();return;
   }
   const g=e.target.closest('[data-uid]');if(!g)return;
@@ -1433,6 +1545,8 @@ $('#sheets').addEventListener('pointerdown',e=>{
   if(mode==='desig'){designate(uid);return}
   const el=allEls().find(x=>x.uid===uid);if(!el)return;
   const d=C.dev[el.ref];if(!d)return;
+  if(mode==='ohm'&&d.t==='pb'){e.preventDefault();press(el.ref,!st.pressed[el.ref]);return}
+  if(mode==='ohm'&&d.t==='km'&&(el.t==='coil'||el.t==='pno'||el.t==='no'||el.t==='nc')){toggleManual(el.ref);return}
   if(d.t==='pb'){e.preventDefault();ptr.add(el.ref);press(el.ref,true)}
   else if(d.t==='su')toggleSU(el.ref);
   else if(d.t==='sw'||d.t==='dm')toggleQ1();
@@ -1441,18 +1555,19 @@ $('#sheets').addEventListener('pointerdown',e=>{
 $('#sheets').addEventListener('pointermove',e=>{
   if(e.pointerType!=='mouse')return;
   const g=e.target.closest('[data-uid]');
-  if(g&&mode!=='meter')showTip(g.dataset.uid,e.clientX,e.clientY);else hideTip();
+  if(g&&mode!=='meter'&&mode!=='ohm')showTip(g.dataset.uid,e.clientX,e.clientY);else hideTip();
 });
 $('#sheets').addEventListener('pointerleave',hideTip);
 $('#sheets').addEventListener('pointerdown',e=>{
-  if(e.pointerType==='mouse'||mode==='meter')return;
+  if(e.pointerType==='mouse'||mode==='meter'||mode==='ohm')return;
   const g=e.target.closest('[data-uid]');if(!g)return;
   hideTip();showTip(g.dataset.uid,e.clientX,e.clientY);
   clearTimeout(tipTimer);tipTimer=setTimeout(hideTip,3000);
 },true);
 addEventListener('scroll',hideTip,{passive:true});
 $('#bPot').onclick=()=>{showPot=!showPot;if(fault&&showPot)setMsg('Potentiels affichés : la panne devient visible, essayez sans !');syncTools();render()};
-$('#bMeter').onclick=()=>{mode=mode==='meter'?'':'meter';st.probes=[];$('#mv').textContent='—';$('#mtxt').textContent='Cliquez un fil : pointe noire (COM)';syncTools();render()};
+$('#bOhm').onclick=()=>{if(mode==='ohm'){leaveOhm();render();return}mode='ohm';st.probes=[];st.ohm={};st.ohmDone=0;$('#mv').textContent='—';$('#mtxt').textContent=st.on.Q1?'Ouvrez d\'abord Q1 (consignation), puis cliquez un fil.':'Cliquez un fil : pointe noire (COM).';setMsg('Ohmmètre : contrôles de continuité hors tension. Ouvrez Q1, puis mesurez chaque élément entre ses deux bornes.');syncTools();render()};
+$('#bMeter').onclick=()=>{if(mode==='ohm')leaveOhm();mode=mode==='meter'?'':'meter';st.probes=[];$('#mv').textContent='—';$('#mtxt').textContent='Cliquez un fil : pointe noire (COM)';syncTools();render()};
 $('#bDesig').onclick=()=>{mode=mode==='desig'?'':'desig';if(mode)setMsg("Cliquez l'élément que vous pensez défectueux.");syncTools();render()};
 $('#bSol').onclick=()=>{if(!fault)return;setMsg(`Solution : ${nameOf(fault.e)} ${FDESC[fault.kind]}.`);log('Solution affichée : '+nameOf(fault.e));delete st.faults[fault.uid];fault=null;mode='';showPot=true;syncTools();lastSig='';step();render()};
 $('#bFault').onclick=newFault;
@@ -1466,7 +1581,10 @@ $('#bRearm').onclick=()=>{
   st.tripped[th]=false;log(th==='Q1'?'Q1 réarmé : refermez sa poignée pour remettre sous tension':'F1 réarmé');step();render();
 };
 $('#bTrip').onclick=()=>{const th=C.therm;if(th&&!st.tripped[th]){st.tripped[th]=true;if(th==='Q1')st.on.Q1=false;st.heat=Math.max(st.heat,40);log(`${th} déclenché manuellement (bouton test)`,1);step();render()}};
-addEventListener('keydown',e=>{if(e.key==='Escape'&&mode){mode='';st.probes=[];syncTools();render()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&mode){if(mode==='ohm')leaveOhm();mode='';st.probes=[];syncTools();render()}});
+/* accès pour les tests automatisés */
+window.__simFault=(u,k)=>{st.faults[u]=k;step();render()};
+window.__simNets=()=>({c:ctrlNet.e.map(e=>({uid:e.uid,ref:e.ref,t:e.t,na:e.na,nb:e.nb,ns:e.ns})),p:powNet?powNet.e.map(e=>({uid:e.uid,ref:e.ref,t:e.t,na:e.na,nb:e.nb,ns:e.ns})):[]});
 const ids=()=>[...CIRCUITS.map(c=>c.id),'quiz'];
 addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(ids().includes(id)&&(id==='quiz'?$('#quiz').hidden:id!==C.id||$('#main').hidden))load(id,true)});
 
