@@ -35,7 +35,7 @@ Le bouton **Ohmmètre** permet de mesurer des résistances, uniquement hors tens
 
 ### Dossier élève
 
-[`simulateur-commandes/dossier.html`](simulateur-commandes/dossier.html) (lien en haut du simulateur) : TD de 8 pages A4 à compléter pendant les activités (symboles, contacts NO/NF, démarrage direct, deux sens, couplages, étoile-triangle, atelier et dépannage, auto-évaluation). Réponses enregistrées dans le navigateur, bouton « Vérifier » par activité, import des exercices validés de l'atelier, impression ou PDF à conserver. Version Word (élève et corrigé professeur) dans [`simulateur-commandes/documents/`](simulateur-commandes/documents).
+[`simulateur-commandes/dossier.html`](simulateur-commandes/dossier.html) (lien en haut du simulateur) : TD de 9 pages A4 à compléter pendant les activités (symboles, contacts NO/NF, démarrage direct, deux sens, couplages, étoile-triangle, atelier et dépannage, auto-évaluation). Réponses enregistrées dans le navigateur, bouton « Vérifier » par activité, import des exercices validés de l'atelier, impression ou PDF à conserver. Version Word (élève et corrigé professeur) dans [`simulateur-commandes/documents/`](simulateur-commandes/documents).
 
 ### Atelier et quiz
 

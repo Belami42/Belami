@@ -121,6 +121,7 @@ td.l{text-align:left}
     <li>expliquer le rôle d'un contact NO, NF, de l'auto-maintien et du verrouillage ;</li>
     <li>compléter un chronogramme à partir d'une simulation ;</li>
     <li>choisir le couplage d'un moteur et câbler sa plaque à bornes ;</li>
+    <li>contrôler la continuité à l'ohmmètre, hors tension ;</li>
     <li>localiser une panne avec un multimètre.</li>
   </ul>
   <h3 style="font-size:20px;margin-top:14px">Sommaire</h3>
@@ -132,7 +133,8 @@ td.l{text-align:left}
     <tr><td class="l">4 · Deux sens de marche</td><td>Deux sens de marche</td><td id="s-a4"></td></tr>
     <tr><td class="l">5 · Couplage du moteur</td><td>Quiz · Réseau et couplages</td><td id="s-a5"></td></tr>
     <tr><td class="l">6 · Démarrage étoile-triangle</td><td>Étoile-triangle</td><td id="s-a6"></td></tr>
-    <tr><td class="l">7 · Atelier et dépannage</td><td>Atelier · Nouvelle panne</td><td id="s-a7"></td></tr>
+    <tr><td class="l">7 · Contrôles à l'ohmmètre</td><td>Ohmmètre</td><td id="s-a8"></td></tr>
+    <tr><td class="l">8 · Atelier et dépannage</td><td>Atelier · Nouvelle panne</td><td id="s-a7"></td></tr>
   </table>
   <p class="sm" style="margin-top:auto">Vos réponses sont enregistrées automatiquement dans ce navigateur. « Vérifier » corrige l'activité ; « Imprimer / PDF » produit votre dossier à conserver.</p>
 </section>
@@ -295,10 +297,43 @@ td.l{text-align:left}
   <div class="row"><button class="check">Vérifier</button><span class="score"></span></div>
 </section>
 
+<!-- ===================== ACTIVITÉ 7 : OHMMÈTRE ===================== -->
+<section class="page" data-sec="a8">
+  <div class="ph"><span data-name></span><span>Activité 7 · Contrôles à l'ohmmètre</span></div>
+  <div class="act"><span class="num">7</span><div><h2>Je contrôle la continuité hors tension</h2><p><span class="sim">Onglet « Démarrage direct »</span> <span class="sim">bouton Ohmmètre</span></p></div></div>
+  <div class="q"><h3><i>a</i>Avant de mesurer</h3>
+    <table>
+      <tr><td class="l">Avant de mesurer une résistance, je dois…</td><td><select data-k="oa" data-a="ouvrir Q1"><option></option><option>ouvrir Q1</option><option>fermer Q1</option><option>appuyer sur S2</option></select></td></tr>
+      <tr><td class="l">Q1 fermé, l'ohmmètre affiche ⚠ car…</td><td><select data-k="ob" data-a="sous tension"><option></option><option>sous tension</option><option>pile usée</option><option>le moteur tourne</option></select></td></tr>
+      <tr><td class="l">Je referme Q1 pendant les mesures : l'ohmmètre…</td><td><select data-k="oc" data-a="est retiré"><option></option><option>est retiré</option><option>continue de mesurer</option></select></td></tr>
+    </table>
+  </div>
+  <div class="q"><h3><i>b</i>Je mesure et je note</h3>
+    <ol class="do"><li>Ohmmètre : cliquez un fil (COM), puis le fil de l'autre côté de l'élément.</li><li>Un clic maintient un bouton ; un clic sur la bobine enfonce KM1 à la main.</li></ol>
+    <table><tr><th>Élément</th><th>État</th><th>Valeur lue</th></tr><tr><td class="l">S1 (arrêt) 1-2</td><td>au repos</td><td><select data-k="o0" data-a="0 Ω"><option></option><option>0 Ω</option><option>OL</option><option>≈ 85 Ω</option><option>≈ 28 Ω</option><option>≈ 2 Ω</option></select></td></tr><tr><td class="l">S1 (arrêt) 1-2</td><td>maintenu appuyé</td><td><select data-k="o1" data-a="OL"><option></option><option>0 Ω</option><option>OL</option><option>≈ 85 Ω</option><option>≈ 28 Ω</option><option>≈ 2 Ω</option></select></td></tr><tr><td class="l">S2 (marche) 3-4</td><td>au repos</td><td><select data-k="o2" data-a="OL"><option></option><option>0 Ω</option><option>OL</option><option>≈ 85 Ω</option><option>≈ 28 Ω</option><option>≈ 2 Ω</option></select></td></tr><tr><td class="l">S2 (marche) 3-4</td><td>maintenu appuyé</td><td><select data-k="o3" data-a="0 Ω"><option></option><option>0 Ω</option><option>OL</option><option>≈ 85 Ω</option><option>≈ 28 Ω</option><option>≈ 2 Ω</option></select></td></tr><tr><td class="l">KM1 13-14</td><td>au repos</td><td><select data-k="o4" data-a="OL"><option></option><option>0 Ω</option><option>OL</option><option>≈ 85 Ω</option><option>≈ 28 Ω</option><option>≈ 2 Ω</option></select></td></tr><tr><td class="l">KM1 13-14</td><td>enfoncé à la main</td><td><select data-k="o5" data-a="0 Ω"><option></option><option>0 Ω</option><option>OL</option><option>≈ 85 Ω</option><option>≈ 28 Ω</option><option>≈ 2 Ω</option></select></td></tr><tr><td class="l">F1 95-96</td><td>relais armé</td><td><select data-k="o6" data-a="0 Ω"><option></option><option>0 Ω</option><option>OL</option><option>≈ 85 Ω</option><option>≈ 28 Ω</option><option>≈ 2 Ω</option></select></td></tr><tr><td class="l">Bobine KM1 A1-A2</td><td>—</td><td><select data-k="o7" data-a="≈ 85 Ω"><option></option><option>0 Ω</option><option>OL</option><option>≈ 85 Ω</option><option>≈ 28 Ω</option><option>≈ 2 Ω</option></select></td></tr><tr><td class="l">Primaire de T1</td><td>—</td><td><select data-k="o8" data-a="≈ 28 Ω"><option></option><option>0 Ω</option><option>OL</option><option>≈ 85 Ω</option><option>≈ 28 Ω</option><option>≈ 2 Ω</option></select></td></tr><tr><td class="l">Moteur M1 entre U1 et V1</td><td>—</td><td><select data-k="o9" data-a="≈ 2 Ω"><option></option><option>0 Ω</option><option>OL</option><option>≈ 85 Ω</option><option>≈ 28 Ω</option><option>≈ 2 Ω</option></select></td></tr></table>
+  </div>
+  <div class="q"><h3><i>c</i>J'interprète</h3>
+    <table>
+      <tr><td class="l">Bobine KM1 : je lis OL au lieu de 85 Ω. La bobine est…</td><td><select data-k="od" data-a="coupée"><option></option><option>coupée</option><option>en bon état</option><option>en court-circuit</option></select></td></tr>
+      <tr><td class="l">S2 3-4 au repos : je lis 0 Ω. Le contact est…</td><td><select data-k="oe" data-a="soudé"><option></option><option>soudé</option><option>en bon état</option><option>coupé</option></select></td></tr>
+      <tr><td class="l">S1 1-2 au repos : je lis OL. Le contact est…</td><td><select data-k="of" data-a="défectueux"><option></option><option>défectueux</option><option>en bon état</option></select></td></tr>
+    </table>
+  </div>
+  <div class="retiens"><b class="t">Je retiens</b>
+    On mesure une résistance toujours
+    <select data-k="r8a" data-a="hors tension"><option></option><option>hors tension</option><option>sous tension</option></select>.
+    0 Ω signifie
+    <select data-k="r8b" data-a="continuité"><option></option><option>continuité</option><option>circuit ouvert</option></select> ;
+    OL signifie
+    <select data-k="r8c" data-a="circuit ouvert"><option></option><option>continuité</option><option>circuit ouvert</option></select>.
+  </div>
+  <div class="row"><button class="check">Vérifier</button><span class="score"></span></div>
+</section>
+
 <!-- ===================== ACTIVITÉ 7 ===================== -->
 <section class="page" data-sec="a7">
-  <div class="ph"><span data-name></span><span>Activité 7 · Atelier et dépannage</span></div>
-  <div class="act"><span class="num">7</span><div><h2>Je construis, je dépanne</h2><p><span class="sim">Onglet « Atelier »</span> <span class="sim">Nouvelle panne</span></p></div></div>
+  <div class="ph"><span data-name></span><span>Activité 8 · Atelier et dépannage</span></div>
+  <div class="act"><span class="num">8</span><div><h2>Je construis, je dépanne</h2><p><span class="sim">Onglet « Atelier »</span> <span class="sim">Nouvelle panne</span></p></div></div>
   <div class="q"><h3><i>a</i>Exercices de l'atelier validés</h3>
     <p class="sm noprint" style="margin:0">Cochez, ou utilisez « Importer mes résultats de l'atelier » en haut de page.</p>
     <ul class="done" id="doneList"></ul>
@@ -340,7 +375,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 /* ---------- gabarits injectés ---------- */
 const opt=a=>'<option></option>'+a.map(x=>`<option>${x}</option>`).join('');
 $('#cpl6').insertAdjacentHTML('beforeend',['–','Y','Y','Δ','–'].map((a,i)=>`<td><select data-k="c6y${i}" data-a="${a}" aria-label="Couplage, phase ${i+1}">${opt(['–','Y','Δ'])}</select></td>`).join(''));
-$('#evalT').insertAdjacentHTML('beforeend',['Reconnaître et repérer les composants','Expliquer NO, NF, auto-maintien, verrouillage','Compléter un chronogramme','Choisir un couplage et câbler la plaque à bornes','Localiser une panne au multimètre'].map((c,i)=>`<tr><td class="l">${c}</td>${[0,1,2].map(j=>`<td><input type="radio" name="ev${i}" data-k="ev${i}" value="${j}" aria-label="${c} : niveau ${j+1}"></td>`).join('')}</tr>`).join(''));
+$('#evalT').insertAdjacentHTML('beforeend',['Reconnaître et repérer les composants','Expliquer NO, NF, auto-maintien, verrouillage','Compléter un chronogramme','Choisir un couplage et câbler la plaque à bornes','Contrôler la continuité à l\'ohmmètre','Localiser une panne au multimètre'].map((c,i)=>`<tr><td class="l">${c}</td>${[0,1,2].map(j=>`<td><input type="radio" name="ev${i}" data-k="ev${i}" value="${j}" aria-label="${c} : niveau ${j+1}"></td>`).join('')}</tr>`).join(''));
 
 /* ---------- symboles ---------- */
 const st='fill="none" stroke="#222" stroke-width="2.2" stroke-linecap="round"';
@@ -475,7 +510,7 @@ function check(sec){
   sc.style.color=ok===n?'var(--ok)':'inherit';
   D['score_'+sec.dataset.sec]=`${ok} / ${n}`;save();summary();
 }
-function summary(){['a1','a2','a3','a4','a5','a6'].forEach(a=>{$('#s-'+a).textContent=D['score_'+a]||''});
+function summary(){['a1','a2','a3','a4','a5','a6','a8'].forEach(a=>{$('#s-'+a).textContent=D['score_'+a]||''});
   const nd=EXI.filter(id=>D['ex_'+id]).length;$('#s-a7').textContent=D['score_a7']?D['score_a7']+(nd?` · ${nd} exercices`:''):(nd?`${nd} exercices`:'')}
 document.addEventListener('click',e=>{const b=e.target.closest('.check');if(b)check(b.closest('section'))});
 $('#bPrint').onclick=()=>print();
