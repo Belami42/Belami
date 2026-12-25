@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulateur de commandes électriques</title>
+<meta name="claude:search" content="Simulateur interactif de schémas électriques industriels : circuit de puissance, transformateur et circuit de commande regroupés sur un même schéma animé en temps réel. On survole un symbole pour voir l'illustration du composant et son rôle. On appuie sur les boutons marche et arrêt, on observe les contacteurs, le relais thermique, la temporisation et le moteur, avec un multimètre et un mode dépannage par panne cachée. Démarrage direct, deux postes, deux sens de marche, étoile-triangle, commande 24 V. Un atelier pour construire ses propres schémas avec exercices progressifs vérifiés automatiquement, et un quiz sur les composants, le repérage et les couplages, sur une feuille de schéma blanche à côté d'un pupitre d'armoire.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* navigateurs anciens (écrans interactifs Android) : thème clair sans light-dark() */
+:root{color-scheme:light;
+--bg:#dfe0db;--ink:#15181b;--mut:#555b61;
+--paper:#ffffff;--rule:#cfd2cb;--door:#c9cbc4;--door2:#b7b9b2;
+--off:#9aa0a7;--sym:#2a2e33;
+--L:#e03131;--N:#1c7ed6;--P1:#a0522d;--P2:#111;--P3:#6b7480;
+--acc:#f5c400;--head:#1d2125;--ok:#2f9e44;--bad:#e03131}
+@supports (color:light-dark(#000,#fff)){
+:root{color-scheme:light dark;
+--bg:light-dark(#dfe0db,#121416);--ink:light-dark(#15181b,#e8eae5);--mut:light-dark(#555b61,#9ca2a8);
+--paper:light-dark(#ffffff,#1a1e22);--rule:light-dark(#cfd2cb,#2e343a);--door:light-dark(#c9cbc4,#23272b);--door2:light-dark(#b7b9b2,#1b1f22);
+--off:light-dark(#9aa0a7,#59616a);--sym:light-dark(#2a2e33,#cfd3d8);
+--L:#e03131;--N:#1c7ed6;--P1:#a0522d;--P2:light-dark(#111,#f1f1f1);--P3:light-dark(#6b7480,#9aa5b1);
+--acc:#f5c400;--head:#1d2125;--ok:#2f9e44;--bad:#e03131}
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(3vw,16px);padding-right:max(3vw,16px)}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit}
+header{background:var(--head);color:#f2f2ee;padding-top:18px;padding-bottom:0}
+header .top{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}
+header h1{font-size:clamp(30px,4vw,44px);font-weight:700}
+header p{margin:0;color:#b9bdc2}
+nav{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
+nav button{flex:none;border:0;background:#2b3035;color:#e6e7e3;padding:10px 16px;min-height:44px;border-radius:6px 6px 0 0;cursor:pointer;font-weight:600}
+nav button[aria-current=true]{background:var(--acc);color:#15181b}
+nav button:focus-visible,.tool button:focus-visible,.pb:focus-visible,.q1:focus-visible,.side button:focus-visible{outline:3px solid var(--N);outline-offset:2px}
+.tool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:14px;padding-bottom:10px}
+.tool button,.side .btn{min-height:44px;padding:8px 14px;border-radius:6px;border:1px solid var(--rule);background:var(--paper);cursor:pointer;font-weight:600}
+.tool button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tool .warn{background:var(--acc);border-color:var(--acc);color:#15181b}
+.meter{display:flex;align-items:center;gap:10px;background:#2a2f2a;color:#d6f5c8;border-radius:8px;padding:6px 12px;min-height:44px;font-family:"Barlow Condensed",sans-serif}
+.meter b{font-size:26px;min-width:5.2ch;text-align:right;font-variant-numeric:tabular-nums}
+.meter span{font-size:14px;color:#a9c7a0;font-family:Barlow,sans-serif}
+#msg{margin:0 0 10px;padding:10px 14px;border-radius:8px;background:var(--acc);color:#15181b;font-weight:500}
+#msg:empty{display:none}
+#msg.good{background:var(--ok);color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;align-items:start;padding-bottom:28px}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+.sheets{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+figure{margin:0;background:var(--paper);border:1px solid var(--rule);border-radius:4px;box-shadow:0 1px 0 var(--rule)}
+figcaption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;border-bottom:1px solid var(--rule);padding:8px 12px;font-size:14px;color:var(--mut)}
+figcaption b{font-family:"Barlow Condensed",sans-serif;font-size:18px;color:var(--ink)}
+.sv{overflow-x:auto;padding:6px}
+svg.sch{display:block;width:100%;height:auto;margin:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.w{fill:none;stroke:var(--off);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.wL{stroke:var(--L);stroke-width:3}.wN{stroke:var(--N);stroke-width:3}
+.wL1{stroke:var(--P1);stroke-width:3}.wL2{stroke:var(--P2);stroke-width:3}.wL3{stroke:var(--P3);stroke-width:3}
+.wx{stroke:#ff8a00;stroke-width:4;animation:blink .25s steps(2) infinite}
+@keyframes blink{50%{stroke:#ffe066}}
+.s{fill:none;stroke:var(--sym);stroke-width:1.6;stroke-linecap:round}
+.mech{fill:none;stroke:var(--sym);stroke-width:1.2;stroke-dasharray:4 3}
+.ref{font:700 14px "Barlow Condensed",sans-serif;fill:var(--ink)}
+.tn{font:500 11px Barlow,sans-serif;fill:var(--mut)}
+.ph{font:700 13px "Barlow Condensed",sans-serif;fill:var(--ink)}
+.dot{fill:var(--sym)}
+.coil{fill:var(--paper);stroke:var(--sym);stroke-width:1.6}
+.coil.on{fill:var(--acc)}
+.lamp{stroke:var(--sym);stroke-width:1.6;fill:var(--paper)}
+.fuse{fill:var(--paper);stroke:var(--sym);stroke-width:1.6}
+.blown{stroke:var(--bad);stroke-width:2.4}
+.mot{fill:var(--paper);stroke:var(--sym);stroke-width:2}
+.mot.run{fill:light-dark(#fff3bf,#3a3410)}
+.mframe{fill:none;stroke:var(--sym);stroke-width:1.2;stroke-dasharray:5 4}
+.wind.on{stroke:#e8590c;stroke-width:2.6}
+.hit{fill:transparent;stroke:none}
+g[data-uid]{cursor:default}
+g.pbk{cursor:pointer}
+.desig g[data-uid]{cursor:crosshair}
+.desig g[data-uid]:hover .hit{fill:light-dark(#ffe06655,#ffe06633)}
+.whit{stroke:transparent;stroke-width:14;fill:none;cursor:crosshair}
+.whit:hover{stroke:light-dark(#1c7ed633,#74c0fc33)}
+.probe{stroke:#fff;stroke-width:2}
+.side{display:grid;gap:14px}
+.door{background:linear-gradient(var(--door),var(--door2));border-radius:10px;padding:14px;border:1px solid var(--rule);box-shadow:inset 0 1px 0 #fff3,0 2px 0 #0002;position:relative}
+.door h3{font-size:18px;margin:0 14px 10px}
+.door::before,.door::after{content:"";position:absolute;top:10px;width:8px;height:8px;border-radius:50%;background:radial-gradient(#8a8d86,#5d605a)}
+.door::before{left:10px}.door::after{right:10px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:12px 8px;justify-items:center;text-align:center}
+.ctl label{display:block;font-size:13px;line-height:1.2;margin-top:6px}
+.ctl label b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:15px}
+.pb{width:56px;height:56px;border-radius:50%;border:5px solid #9ea19b;background:#ccc;cursor:pointer;box-shadow:0 4px 0 #0005,inset 0 -6px 8px #0003;font:700 18px "Barlow Condensed",sans-serif;color:#fff;touch-action:none;transition:transform .05s}
+.pb.on{transform:translateY(3px);box-shadow:0 1px 0 #0005,inset 0 4px 8px #0005}
+.pb-green{background:#2b8a3e}.pb-red{background:#c92a2a}.pb-black{background:#212529}.pb-white{background:#f1f3f5;color:#222}
+.q1{width:62px;height:62px;border-radius:12px;border:0;background:#f5c400;cursor:pointer;position:relative;box-shadow:0 3px 0 #0005}
+.q1::after{content:"";position:absolute;left:8px;right:8px;top:26px;height:10px;border-radius:5px;background:#c92a2a;transition:transform .2s}
+.q1[aria-pressed=true]::after{transform:rotate(90deg)}
+.q1 span{position:absolute;font:700 12px Barlow,sans-serif;color:#15181b}
+.lampv{width:40px;height:40px;border-radius:50%;border:5px solid #9ea19b;margin:8px auto 0;background:#555;opacity:.95}
+.lampv.on{box-shadow:0 0 16px 4px var(--c)}
+.lampv.on{background:var(--c)}
+.relay{display:grid;gap:8px}
+.heat{height:12px;border-radius:6px;background:var(--paper);overflow:hidden;border:1px solid var(--rule)}
+.heat i{display:block;height:100%;width:0;background:linear-gradient(90deg,#fab005,#e03131)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.side .btn{background:var(--paper)}
+.side .btn.blue{background:#1c7ed6;color:#fff;border-color:#1c7ed6}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:#1c7ed6}
+.motor{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center}
+.motor svg{width:110px;height:110px}
+#stat{font-family:"Barlow Condensed",sans-serif;font-size:22px;line-height:1.1}
+#stat2{color:var(--mut);font-size:14px}
+canvas{width:100%;height:120px;display:block;background:var(--paper);border:1px solid var(--rule);border-radius:6px}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:12px}
+.card h3{font-size:18px;margin-bottom:6px}
+#log{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto;font-size:14px}
+#log li{padding:4px 0;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:52px minmax(0,1fr);gap:6px}
+#log time{color:var(--mut);font-variant-numeric:tabular-nums}
+#log .k{color:var(--bad);font-weight:600}
+input[type=range]{width:100%;accent-color:#1c7ed6;height:32px}
+.explain{background:var(--head);color:#eceee9;padding-top:32px;padding-bottom:40px}
+.explain h2{font-size:clamp(28px,3.4vw,40px);color:#fff}
+.explain .lead{max-width:70ch;color:#cfd3d6;font-size:17px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px;margin-top:20px}
+.cols h3{font-size:22px;color:var(--acc);margin-bottom:8px}
+.cols li{margin-bottom:6px}
+.cols ol,.cols ul{padding-left:20px;margin:0}
+.cols p{margin:0 0 8px}
+#tip{position:fixed;left:0;top:0;z-index:20;width:280px;background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:10px;box-shadow:0 10px 30px #0004;padding:10px 12px 12px;pointer-events:none}
+#tipIll{background:linear-gradient(#fafaf8,#e6e7e2);border-radius:6px;margin-bottom:8px;overflow:hidden}
+#tipIll svg,#tipIll img{display:block;width:100%;height:160px;object-fit:contain}
+#tipK{font-size:13px;color:var(--mut)}
+#tipT{display:block;font:700 19px/1.1 "Barlow Condensed",sans-serif;margin:1px 0 4px}
+#tipR{margin:0 0 6px;font-size:14px;line-height:1.4}
+#tipS{font-size:13px;font-weight:600;color:#1c7ed6}
+#tipS:empty{display:none}
+.su{width:64px;height:64px;border-radius:50%;border:6px solid #f5c400;background:radial-gradient(circle at 40% 35%,#ff6b6b,#a51111);cursor:pointer;box-shadow:0 5px 0 #0005;touch-action:none}
+.su.on{transform:translateY(4px);box-shadow:0 1px 0 #0005}
+.ohml{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.ohml li{padding:4px 0 4px 26px;position:relative;border-bottom:1px solid var(--rule)}
+.ohml li::before{content:'';position:absolute;left:2px;top:8px;width:14px;height:14px;border-radius:50%;border:2px solid var(--off)}
+.ohml li.ok::before{background:var(--ok);border-color:var(--ok)}
+.ohml li.ko::before{background:var(--bad);border-color:var(--bad)}
+.ohml small{display:block;color:var(--mut)}
+#ohmBox .sm{font-size:13px;color:var(--mut);margin:4px 0 0}
+.coil.man{fill:#ffe8cc;stroke-dasharray:4 2}
+.gap{fill:none;stroke:#e8590c;stroke-width:1.6;stroke-dasharray:4 3}
+.ws{padding-top:4px;padding-bottom:12px;display:grid;gap:12px}
+.wsbar{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.wsbar label{display:grid;font-size:13px;color:var(--mut);gap:2px}
+select{font:inherit;font-size:16px;min-height:44px;border-radius:6px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);padding:6px 8px;max-width:100%}
+.wsbar button,.rung button,#wsAdd,.qz button{min-height:44px;padding:8px 14px;border-radius:6px;border:1px solid var(--rule);background:var(--paper);cursor:pointer;font-weight:600}
+.wsbar .go{background:#2b8a3e;border-color:#2b8a3e;color:#fff}
+.task{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+@media(max-width:800px){.task{grid-template-columns:minmax(0,1fr)}}
+.task h3{font-size:22px;margin-bottom:6px}
+.task p{margin:0 0 6px}
+.lvl{display:inline-block;background:var(--acc);color:#15181b;border-radius:4px;padding:0 6px;font-weight:700;font-size:13px;margin-right:6px}
+#wsRes{list-style:none;margin:0;padding:0;font-size:15px}
+#wsRes li{padding:5px 0 5px 28px;position:relative;border-bottom:1px solid var(--rule)}
+#wsRes li::before{content:"";position:absolute;left:4px;top:9px;width:14px;height:14px;border-radius:50%;background:var(--rule)}
+#wsRes li.ok::before{background:var(--ok)}#wsRes li.ko::before{background:var(--bad)}
+#wsRes small{display:block;color:var(--bad)}
+.rung{background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:10px}
+.rh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.rh b{font-family:"Barlow Condensed",sans-serif;font-size:18px}
+.rbody{display:flex;flex-wrap:wrap;align-items:center;gap:6px 0}
+.rail{font:700 14px "Barlow Condensed",sans-serif;padding:8px;border-radius:6px;background:var(--L);color:#fff}
+.rail.n{background:var(--N)}
+.wire{width:18px;height:3px;background:var(--off)}
+.slot{display:grid;gap:4px;border:1px dashed var(--off);border-radius:8px;padding:6px}
+.chip{display:flex;align-items:center;gap:4px;background:light-dark(#eef1f4,#2a3036);border-radius:6px;padding:4px 4px 4px 10px;font-weight:600;font-size:15px;white-space:nowrap}
+.chip.nc{background:light-dark(#ffe3e3,#4a2326)}.chip.no{background:light-dark(#d3f9d8,#1f3d26)}
+.chip.bad{outline:2px solid var(--bad)}
+.chip button,.sbtn button{min-height:32px!important;min-width:32px;padding:2px 6px!important;font-size:14px}
+.sbtn{display:flex;gap:4px;justify-content:center}
+.add{display:flex;flex-wrap:wrap;gap:4px;align-items:center;border:1px solid var(--rule);border-radius:8px;padding:4px}
+.add select{min-height:40px;font-size:15px}
+.add.par{outline:2px solid #1c7ed6}
+.slot.tgt{border:2px solid #1c7ed6;background:light-dark(#e7f5ff,#16324a)}
+.wshelp{margin:0;font-size:14px;color:var(--mut)}
+.qz{max-width:860px;margin:0 auto;padding-top:20px;padding-bottom:40px;display:grid;gap:16px}
+.qz h2{font-size:clamp(28px,3.4vw,40px)}
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.themes button{text-align:left;padding:14px;min-height:80px}
+.themes button b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:20px}
+.qcard{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:18px;display:grid;gap:12px}
+.qcard .qi svg{display:block;width:100%;max-width:320px;height:200px;margin:auto;background:linear-gradient(#fafaf8,#e6e7e2);border-radius:8px}
+.qq{font-size:20px;font-weight:600}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;font-size:17px}
+.opts button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opts button.ko{background:var(--bad);color:#fff;border-color:var(--bad)}
+.why{background:light-dark(#fff9db,#3a3410);border-radius:8px;padding:10px 12px}
+.why:empty{display:none}
+.qprog{height:8px;background:var(--rule);border-radius:4px;overflow:hidden}.qprog i{display:block;height:100%;background:#1c7ed6}
+@media (prefers-reduced-motion:reduce){.wx{animation:none}.q1::after{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="top">
+    <h1>Simulateur de commandes électriques</h1>
+    <p>Puissance, transformateur et commande sur un même schéma · atelier · quiz · <a href="dossier.html" style="color:#f5c400;font-weight:600">Dossier élève à compléter</a></p>
+  </div>
+  <nav id="tabs" aria-label="Schémas"></nav>
+</header>
+
+<main class="band" id="main">
+  <section class="ws" id="ws" hidden>
+    <div class="wsbar">
+      <label for="wsEx">Exercice<select id="wsEx"></select></label>
+      <label for="wsTpl">Partie puissance<select id="wsTpl"></select></label>
+      <button id="wsCheck" class="go">Vérifier mon schéma</button>
+      <button id="wsHint">Indice</button>
+      <button id="wsSol">Solution</button>
+      <button id="wsUndo">Annuler</button>
+      <button id="wsClear">Recommencer</button>
+    </div>
+    <div class="card task">
+      <div><h3 id="wsTitle"></h3><p id="wsGoal"></p><p id="wsHintTxt" class="why"></p></div>
+      <div><b>Critères vérifiés</b><ul id="wsRes"></ul></div>
+    </div>
+    <p class="wshelp">Pour ajouter un contact : choisissez NO ou NF, puis l'appareil dans « + Ajouter un contact… » : il apparaît aussitôt dans la branche et sur le schéma. Pour un contact en parallèle, cliquez d'abord « ∥ + » sous le contact concerné.</p>
+    <div id="wsRungs" style="display:grid;gap:10px"></div>
+    <div><button id="wsAdd">+ Ajouter une branche</button></div>
+  </section>
+  <div class="tool">
+    <button id="bPot" aria-pressed="true">Potentiels</button>
+    <button id="bMeter" aria-pressed="false">Voltmètre</button>
+    <button id="bOhm" aria-pressed="false">Ohmmètre</button>
+    <div class="meter" id="meterBox" hidden><b id="mv">—</b><span id="mtxt">Cliquez un fil : pointe noire (COM)</span></div>
+    <button id="bFault">Nouvelle panne</button>
+    <button id="bDesig" aria-pressed="false" hidden>Désigner l'élément défectueux</button>
+    <button id="bSol" hidden>Voir la solution</button>
+    <button id="bFuse" class="warn" hidden>Remplacer / réarmer</button>
+    <button id="bReset">Réinitialiser</button>
+  </div>
+  <p id="msg" role="status"></p>
+  <div id="tip" role="tooltip" hidden><div id="tipIll"></div><span id="tipK"></span><b id="tipT"></b><p id="tipR"></p><span id="tipS"></span></div>
+  <div class="grid">
+    <section class="sheets" id="sheets">
+      <figure id="figC"><figcaption><b id="capT">Schéma développé</b><span id="capL"></span></figcaption><div class="sv"><svg class="sch" id="svgC"></svg></div></figure>
+    </section>
+    <aside class="side">
+      <div class="door">
+        <h3>Pupitre de commande</h3>
+        <div class="ctl" id="ctl"></div>
+      </div>
+      <div class="card relay" id="relayBox">
+        <h3 id="relT">Relais thermique F1</h3>
+        <div class="heat" title="Échauffement du bilame"><i id="heat"></i></div>
+        <div class="row" style="justify-content:space-between;font-size:14px"><span id="heatTxt">Bilame froid</span><span id="f1st">Armé</span></div>
+        <label class="chk"><input type="checkbox" id="over"> Surcharge mécanique du moteur</label>
+        <div class="row"><button class="btn blue" id="bRearm">Réarmer</button><button class="btn" id="bTrip">Test (déclencher)</button></div>
+      </div>
+      <div class="card" id="motBox">
+        <div class="motor">
+          <svg viewBox="-55 -55 110 110" aria-hidden="true">
+            <circle r="52" fill="#3b4148"/><circle r="44" fill="#59626c"/>
+            <g id="rotor"><circle r="38" fill="#868e96"/>
+              <path d="M0-36L8-6 0 0zM36 0L6 8 0 0zM0 36L-8 6 0 0zM-36 0L-6-8 0 0z" fill="#f5c400"/>
+              <circle r="8" fill="#212529"/></g>
+          </svg>
+          <div><div id="stat">Arrêt</div><div id="stat2">0 tr/min · 0 A</div></div>
+        </div>
+        <h3 style="font-size:16px;margin:10px 0 4px">Courant de ligne (10 s)</h3>
+        <canvas id="chart" height="120"></canvas>
+      </div>
+      <div class="card" id="ohmBox" hidden><h3>Contrôles de continuité</h3><p class="sm" id="ohmHelp"></p><ul class="ohml" id="ohmList"></ul></div>
+      <div class="card" id="optBox"></div>
+      <div class="card"><h3>Journal</h3><ol id="log"></ol></div>
+    </aside>
+  </div>
+</main>
+
+<section class="band qz" id="quiz" hidden>
+  <h2>Quiz : composants, repérage, couplages, démarrages</h2>
+  <p>Questions tirées des fiches Bac Pro MSPC : composants électriques, couplage des moteurs asynchrones, démarrages un sens, deux sens et étoile-triangle.</p>
+  <div class="themes" id="qThemes"></div>
+  <div class="qcard" id="qCard" hidden>
+    <div class="qprog"><i id="qBar"></i></div>
+    <div id="qNum" style="color:var(--mut);font-size:14px"></div>
+    <div class="qi" id="qImg"></div>
+    <div class="qq" id="qQ"></div>
+    <div class="opts" id="qOpts"></div>
+    <div class="why" id="qWhy"></div>
+    <div class="row"><button id="qNext" hidden>Question suivante</button><button id="qQuit">Changer de thème</button></div>
+  </div>
+</section>
+
+<section class="band explain" id="explain">
+  <h2 id="cTitle"></h2>
+  <p class="lead" id="cIntro"></p>
+  <div class="cols">
+    <div><h3 id="cStepsT">Pas à pas</h3><ol id="cSteps"></ol></div>
+    <div><h3>À retenir</h3><ul id="cKeys"></ul></div>
+    <div><h3>Mode dépannage</h3>
+      <p>« Nouvelle panne » cache un défaut dans le schéma et masque les potentiels.</p>
+      <ol>
+        <li>Faites fonctionner l'installation et notez le symptôme.</li>
+        <li>Avec le multimètre, cliquez un premier fil (COM) puis un second (V) : mesurez de proche en proche depuis la source.</li>
+        <li>Une tension aux bornes d'un contact censé être fermé, ou d'une bobine qui ne colle pas, désigne le coupable.</li>
+        <li>Cliquez « Désigner l'élément défectueux » puis l'élément.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const IN=8, EH=56, CW=104, OX=18, PG=14, UC=24;
+
+/* ---------- arbres du circuit de commande ---------- */
+const S=(...c)=>({k:'s',c}), P=(...c)=>({k:'p',c});
+const NO=(ref,a,b,o={})=>({k:'e',t:'no',ref,a,b,...o});
+const NC=(ref,a,b,o={})=>({k:'e',t:'nc',ref,a,b,...o});
+const TNO=(ref,a,b)=>NO(ref,a,b,{tm:1}), TNC=(ref,a,b)=>NC(ref,a,b,{tm:1});
+const COIL=ref=>({k:'e',t:'coil',ref,a:'A1',b:'A2',load:1});
+const LAMP=ref=>({k:'e',t:'lamp',ref,a:'X1',b:'X2',load:1});
+const CB=(ref,a,b)=>({k:'e',t:'cb',ref,a,b});
+const GAP=()=>({k:'e',t:'gap',ref:'',a:'',b:'',load:1});
+const STRAP=()=>({k:'e',t:'strap'});
+/* alimentation de la commande : secondaire de T1 → Q3 → précoupure Q1 13-14 */
+const SUP=(...rest)=>S(CB('Q3','1','2'),NO('Q1','13','14'),P(...rest));
+
+/* ---------- circuits de puissance ---------- */
+function PB(){
+  const o={e:[],w:[],d:[],ln:[],t:[],g:[],src:{L1:'L1',L2:'L2',L3:'L3'},rect:[]};
+  o.wire=(n,p)=>o.w.push({n,p});
+  o.el=(t,ref,x,y,a,b,i,lb='l')=>o.e.push({t,ref,x,y,na:a,nb:b,uid:`${ref}.${i+1}`,lbl:(lb==='r'?i===2:i===0)?lb:null});
+  o.dot=(x,y)=>o.d.push([x,y]);
+  o.txt=(x,y,s,c='ph',an='middle')=>o.t.push({x,y,s,c,an});
+  o.link=(xs,y)=>o.ln.push([Math.min(...xs)-8,y,Math.max(...xs),y]);
+  o.gnd=(x,y)=>o.g.push([x,y]);
+  /* fs : sectionneur porte-fusibles Q1 (fusibles aM sur chaque pôle) ; dm : disjoncteur moteur Q1 */
+  o.head=(X,kind='fs')=>{o.X=X;X.forEach((x,i)=>{const L='L'+(i+1);o.txt(x,12,L);o.wire(L,[[x,16],[x,28]]);
+    if(kind==='dm'){o.el('dmp','Q1',x,28,L,'q'+i,i);o.wire('q'+i,[[x,84],[x,160]])}
+    else{o.el('swf','Q1',x,28,L,'q'+i,i);o.wire('q'+i,[[x,84],[x,160]])}});
+    kind==='dm'?o.link([X[0]-26,...X],56):o.link(X,45)};
+  o.done=(W,H)=>{o.W=W;o.H=H;return o};
+  return o;
+}
+function powNone(){
+  const b=PB(),X=[64,96,128];
+  b.head(X);
+  X.forEach((x,i)=>{b.wire('q'+i,[[x,160],[x,186]])});
+  b.txt(96,204,'vers les départs moteurs','tn');
+  return b.done(200,230);
+}
+function powDirect(){
+  const b=PB(),X=[64,96,128],T=['U','V','W'];
+  b.head(X);
+  X.forEach((x,i)=>{
+    b.wire('q'+i,[[x,160],[x,184]]);
+    b.el('pno','KM1',x,184,'q'+i,'k'+i,i);
+    b.wire('k'+i,[[x,240],[x,262]]);
+    b.el('th','F1',x,262,'k'+i,T[i],i);
+    b.wire(T[i],[[x,318],[x,350]]);
+    b.txt(x+9,346,['U1','V1','W1'][i],'tn','start');
+  });
+  b.link(X,212);b.link(X,290);
+  b.e.push({t:'m3',ref:'M1',ns:T,x:96,y:392,X,yt:350,uid:'M1'});
+  b.gnd(128,420);
+  return b.done(230,450);
+}
+function powInv(){
+  const b=PB(),X=[56,88,120],Y=[168,200,232],T=['U','V','W'],sw=[2,1,0];
+  b.head(X,'dm');
+  X.forEach((x,i)=>{
+    const yt=168+8*i;
+    b.wire('q'+i,[[x,yt],[Y[i],yt],[Y[i],196]]);b.dot(x,yt);
+    b.wire('q'+i,[[x,160],[x,196]]);
+    b.el('pno','KM1',x,196,'q'+i,T[i],i);
+    b.el('pno','KM2',Y[i],196,'q'+i,T[sw[i]],i,'r');
+    b.wire(T[i],[[x,252],[x,350]]);
+    const t=sw[i],yb=262+8*i;
+    b.wire(T[t],[[Y[i],252],[Y[i],yb],[X[t],yb]]);b.dot(X[t],yb);
+    b.txt(x+9,346,['U1','V1','W1'][i],'tn','start');
+  });
+  b.link(X,224);b.link(Y,224);
+  b.txt(200,300,'L1 ⇄ L3','tn');
+  b.e.push({t:'m3',ref:'M1',ns:T,x:88,y:392,X,yt:350,uid:'M1'});
+  b.gnd(120,420);
+  return b.done(280,450);
+}
+function powYD(){
+  /* fiche 15 : KM2 ligne, KM1 étoile, KM3 triangle (U1–W2, V1–U2, W1–V2) */
+  const b=PB(),X=[56,88,120],Z=[176,208,240];
+  b.head(X);
+  X.forEach((x,i)=>{
+    b.wire('q'+i,[[x,160],[x,180]]);
+    b.el('pno','KM2',x,180,'q'+i,'k'+i,i);
+    b.wire('k'+i,[[x,236],[x,256]]);
+    b.el('th','F1',x,256,'k'+i,'u1_'+i,i);
+    b.wire('u1_'+i,[[x,312],[x,384]]);
+    b.el('wind','M1',x,384,'u1_'+i,'u2_'+i,i,null);
+    b.wire('u2_'+i,[[x,440],[x,496]]);
+    const yt=456+8*i;
+    b.wire('u2_'+i,[[x,yt],[Z[i],yt],[Z[i],496]]);b.dot(x,yt);
+    b.el('pno','KM1',x,496,'u2_'+i,'star',i);
+    const j=(i+1)%3;
+    b.el('pno','KM3',Z[i],496,'u2_'+i,'u1_'+j,i);
+    const yr=566+8*i,xr=290+10*i,yu=330+8*i;
+    b.wire('u1_'+j,[[Z[i],552],[Z[i],yr],[xr,yr],[xr,yu],[X[j],yu]]);b.dot(X[j],yu);
+    b.txt(x+7,380,['U1','V1','W1'][i],'tn','start');
+    b.txt(x+7,452,['U2','V2','W2'][i],'tn','start');
+  });
+  b.wire('star',[[X[0],552],[X[2],552]]);b.dot(X[1],552);
+  b.txt(88,572,'point étoile','tn');
+  b.link(X,208);b.link(X,284);b.link(X,524);b.link(Z,524);
+  b.rect.push([38,366,100,90]);
+  b.txt(142,410,'M1','ref','start');b.txt(142,426,'3~','tn','start');
+  b.gnd(154,454);
+  return b.done(330,600);
+}
+
+/* ---------- catalogue ---------- */
+const PBD=(col,name,cap)=>({t:'pb',col,name,cap});
+const LMP=(col,name)=>({t:'lamp',col,name});
+const BASE={Q1:{t:'sw',name:'Sectionneur porte-fusibles'},Q2:{t:'cb',name:'Disjoncteur primaire T1'},Q3:{t:'cb',name:'Disjoncteur commande'},T1:{t:'tr',name:'Transformateur 400 V / 24 V'},M1:{t:'motor',name:'Moteur'}};
+const KMD=name=>({t:'km',name});
+const F1D={t:'th',name:'Relais thermique'};
+const CIRCUITS=[
+{id:'contacts',tab:'Contacts NO / NF',title:'Contacts à fermeture, à ouverture et relais auxiliaire',
+ dev:{...BASE,S1:PBD('green','Poussoir NO','I'),S2:PBD('red','Poussoir NF','O'),S3:PBD('black','Commande KA1',''),KA1:KMD('Contacteur auxiliaire'),
+  H1:LMP('#40c057','Voyant S1'),H2:LMP('#fa5252','Voyant S2'),H3:LMP('#fcc419','KA1 NO'),H4:LMP('#f8f9fa','KA1 NF')},
+ ctrl:()=>SUP(S(NO('S1','3','4'),LAMP('H1')),S(NC('S2','1','2'),LAMP('H2')),S(NO('S3','3','4'),COIL('KA1')),S(NO('KA1','13','14'),LAMP('H3')),S(NC('KA1','21','22'),LAMP('H4'))),
+ pow:powNone,
+ intro:"Un bouton-poussoir NO (3-4) ferme le circuit quand on l'actionne ; un NF (1-2) l'ouvre. Le contacteur auxiliaire KA1 ajoute des contacts uniquement dans le circuit de commande. La commande est alimentée en 24 V par le transformateur T1.",
+ steps:["Appuyez sur S1 : son contact 3-4 se ferme, H1 s'allume.","Appuyez sur S2 : son contact 1-2 s'ouvre, H2 s'éteint.","Appuyez sur S3 : la bobine KA1 (A1-A2) est alimentée ; son contact 13-14 se ferme (H3 s'allume) et son 21-22 s'ouvre (H4 s'éteint).","Ouvrez Q1 : le primaire de T1 et le contact de précoupure 13-14 sont coupés, toute la commande passe hors tension."],
+ keys:["Un schéma représente toujours les contacts au repos : organe non actionné, bobine non alimentée.","Repères : boutons NF 1-2 et NO 3-4 ; contacts auxiliaires NO 13-14, NF 21-22 ; bobine A1-A2 ; voyant X1-X2.","Repères des appareils : S bouton, KA contacteur auxiliaire, KM contacteur, H voyant, Q appareil de sectionnement ou de protection, T transformateur."]},
+{id:'direct',tab:'Démarrage direct',title:'Démarrage direct un sens de marche (fiche 14)',
+ dev:{...BASE,F1:F1D,SU:{t:'su',name:"Arrêt d'urgence"},S1:PBD('red','Arrêt','O'),S2:PBD('green','Marche avant','I'),KM1:KMD('Contacteur moteur'),H1:LMP('#40c057','Marche'),H2:LMP('#ff922b','Défaut')},
+ ctrl:()=>SUP(S(NO('F1','97','98'),LAMP('H2')),S(NC('SU','1','2'),NC('F1','95','96'),NC('S1','1','2'),P(NO('S2','3','4'),NO('KM1','13','14')),COIL('KM1')),S(NO('KM1','43','44'),LAMP('H1'))),
+ pow:powDirect,motor:'m3',
+ intro:"Partie puissance en 400 V : sectionneur porte-fusibles Q1, contacteur KM1, relais thermique F1 et moteur M1. Partie commande en 24 V : transformateur T1 protégé par Q2, disjoncteur Q3, précoupure Q1 13-14, arrêt d'urgence SU, F1 95-96, arrêt S1, marche S2 avec auto-maintien KM1 13-14.",
+ steps:["Appuyez sur S2 (3-4) : la bobine KM1 est alimentée, les contacts de puissance se ferment, M1 démarre.","Relâchez S2 : KM1 reste alimenté par son contact d'auto-maintien 13-14.","Appuyez sur S1 (1-2) : la bobine n'est plus alimentée, KM1 retombe.","Cochez « Surcharge » : F1 déclenche, ouvre 95-96 (arrêt) et ferme 97-98 (voyant défaut H2).","Ouvrez Q1 : la précoupure 13-14 coupe la commande avant les pôles de puissance.","Frappez l'arrêt d'urgence SU : le moteur s'arrête et ne peut pas redémarrer tant que SU n'est pas déverrouillé (cliquez à nouveau dessus), puis il faut un nouvel appui sur S2."],
+ keys:["Arrêt (NF) en série, marche (NO) en parallèle avec l'auto-maintien.","L'arrêt d'urgence SU (coup de poing à accrochage, NF 1-2) est placé en tête, en série avec les autres arrêts : son déverrouillage ne doit jamais redémarrer la machine.","Le transformateur T1 abaisse la tension (400 V → 24 V) et isole les deux circuits ; Q2 le protège, Q3 protège la commande.","En démarrage direct, la pointe de courant atteint environ 6 × In : regardez la courbe."]},
+{id:'deux-postes',tab:'Deux postes',title:'Commande depuis deux postes',
+ dev:{...BASE,F1:F1D,SU:{t:'su',name:"Arrêt d'urgence"},S1:PBD('red','Arrêt poste 1','O'),S2:PBD('green','Marche poste 1','I'),S3:PBD('red','Arrêt poste 2','O'),S4:PBD('green','Marche poste 2','I'),KM1:KMD('Contacteur moteur'),H1:LMP('#40c057','Marche'),H2:LMP('#ff922b','Défaut')},
+ ctrl:()=>SUP(S(NO('F1','97','98'),LAMP('H2')),S(NC('SU','1','2'),NC('F1','95','96'),NC('S1','1','2'),NC('S3','1','2'),P(NO('S2','3','4'),NO('S4','3','4'),NO('KM1','13','14')),COIL('KM1')),S(NO('KM1','43','44'),LAMP('H1'))),
+ pow:powDirect,motor:'m3',
+ intro:"Commander un même moteur depuis deux endroits : les boutons d'arrêt se câblent en série, les boutons de marche en parallèle avec l'auto-maintien.",
+ steps:["Démarrez depuis S2 (poste 1) ou S4 (poste 2).","Arrêtez depuis S1 ou S3 : un seul arrêt suffit à faire retomber KM1.","Maintenez S1 appuyé puis appuyez sur S4 : rien ne démarre, l'arrêt est prioritaire."],
+ keys:["Arrêts en série : fonction ET, chacun peut couper.","Marches en parallèle : fonction OU, chacune peut lancer.","L'arrêt prioritaire sur la marche est une exigence de sécurité."]},
+{id:'inverseur',tab:'Deux sens de marche',title:'Démarrage deux sens de marche (fiche 14)',
+ dev:{...BASE,Q1:{t:'dm',name:'Disjoncteur moteur'},SU:{t:'su',name:"Arrêt d'urgence"},S1:PBD('red','Arrêt','O'),S2:PBD('white','Marche avant','⟳'),S3:PBD('white','Marche arrière','⟲'),KM1:KMD('Sens avant'),KM2:KMD('Sens arrière'),H1:LMP('#40c057','Avant'),H2:LMP('#4dabf7','Arrière')},
+ opts:[{id:'elec',label:'Verrouillage électrique (KM1 21-22 / KM2 21-22)',def:true},{id:'mech',label:'Verrouillage mécanique',def:true}],
+ mech:['KM1','KM2'],dm:1,
+ ctrl:o=>SUP(S(NC('SU','1','2'),NC('S1','1','2'),P(
+   S(P(NO('S2','3','4'),NO('KM1','13','14')),o.elec?NC('KM2','21','22'):STRAP(),COIL('KM1')),
+   S(P(NO('S3','3','4'),NO('KM2','13','14')),o.elec?NC('KM1','21','22'):STRAP(),COIL('KM2')))),
+   S(NO('KM1','43','44'),LAMP('H1')),S(NO('KM2','43','44'),LAMP('H2'))),
+ pow:powInv,motor:'m3',
+ intro:"L'inversion du sens de rotation se fait en permutant deux phases (L1 et L3) avec le second contacteur KM2. Le disjoncteur magnétothermique Q1 assure à la fois la protection thermique (surcharges) et magnétique (courts-circuits) : il remplace le sectionneur et le relais thermique.",
+ steps:["S2 : marche avant (KM1). S3 : marche arrière (KM2).","En marche avant, S3 n'a aucun effet : le contact NF 21-22 de KM1 ouvre le circuit de KM2 (verrouillage électrique).","Passez par S1 (Arrêt) avant de changer de sens.","Décochez les deux verrouillages, lancez la marche avant puis appuyez sur S3 : court-circuit, Q1 déclenche (magnétique).","Cochez « Surcharge » : Q1 déclenche (thermique) et sa précoupure 13-14 coupe la commande. Réarmez-le puis refermez sa poignée."],
+ keys:["Verrouillage électrique : le contact NF 21-22 de chaque contacteur est placé dans le circuit de l'autre.","Verrouillage mécanique (triangle entre les contacteurs) : empêche physiquement la fermeture simultanée. On cumule les deux.","Permuter deux phases, n'importe lesquelles, suffit à inverser le sens de rotation."]},
+{id:'etoile-triangle',tab:'Étoile-triangle',title:'Démarrage étoile-triangle (fiche 15)',
+ dev:{...BASE,F1:F1D,SU:{t:'su',name:"Arrêt d'urgence"},S1:PBD('red','Arrêt','O'),S2:PBD('green','Marche','I'),KM1:KMD('Étoile'),KM2:{t:'km',name:'Ligne + bloc temporisé',tempo:1},KM3:KMD('Triangle'),H1:LMP('#40c057','Marche'),H2:LMP('#ff922b','Défaut')},
+ opts:[{id:'delay',label:'Temporisation du bloc KM2',range:[1,8],def:4}],
+ ctrl:()=>SUP(S(NO('F1','97','98'),LAMP('H2')),S(NC('SU','1','2'),NC('F1','95','96'),NC('S1','1','2'),P(NO('S2','3','4'),NO('KM2','13','14')),P(
+   S(TNC('KM2','55','56'),NC('KM3','21','22'),COIL('KM1')),
+   S(P(NO('KM1','13','14'),NO('KM2','43','44')),COIL('KM2')),
+   S(TNO('KM2','67','68'),NC('KM1','21','22'),COIL('KM3')))),
+   S(NO('KM2','33','34'),LAMP('H1'))),
+ pow:powYD,motor:'m6',
+ intro:"Pour diminuer la pointe de courant (6 × In en direct), le moteur démarre couplé en étoile : chaque enroulement reçoit une tension plus faible, le courant et le couple sont divisés par 3. Quand la vitesse est stabilisée, le moteur est couplé en triangle et retrouve ses caractéristiques nominales.",
+ steps:["L'appui sur S2 alimente KM1, qui relie U2, V2 et W2 (couplage étoile), puis KM2 (ligne), qui fait tourner le moteur et lance la temporisation de son bloc.","Relâchement de S2 : KM1 et KM2 s'auto-alimentent, le moteur tourne en sous-tension.","Fin de la temporisation : 55-56 s'ouvre, KM1 retombe ; 67-68 se ferme et KM3 relie U1–W2, V1–U2 et W1–V2 (couplage triangle).","Le moteur tourne à sa vitesse nominale. Comparez les pics de courant avec le démarrage direct.","S1 ou F1 arrêtent l'ensemble."],
+ keys:["KM1 (étoile) et KM3 (triangle) ne doivent jamais être fermés ensemble : verrouillage par leurs contacts NF 21-22 croisés.","Ne s'applique qu'à un moteur couplé normalement en triangle : 400/660 V sur un réseau 400 V, ou 230/400 V sur un réseau 230 V.","Le couple de démarrage est divisé par 3 : réservé aux machines à faible couple de démarrage (aspirateurs, machines à bois)."]}
+];
+
+/* ---------- atelier : modèles de puissance et exercices ---------- */
+const WSDEV={S1:PBD('red','Arrêt','O'),S2:PBD('green','Marche','I'),S3:PBD('green','Marche 2','I'),S4:PBD('white','Poussoir','·'),SU:{t:'su',name:"Arrêt d'urgence"},
+  KA1:KMD('Contacteur auxiliaire'),KT1:{t:'kt',name:'Relais temporisé'},
+  H1:LMP('#40c057','Voyant vert'),H2:LMP('#ff922b','Voyant orange'),H3:LMP('#f1f3f5','Voyant blanc'),H4:LMP('#4dabf7','Voyant bleu')};
+const TPL={
+  aucun:{name:'Aucune (commande seule)',pow:powNone,dev:{}},
+  direct:{name:'Démarrage direct : KM1, F1',pow:powDirect,motor:'m3',dev:{F1:F1D,KM1:KMD('Contacteur moteur')}},
+  inv:{name:'Deux sens : Q1 disj. moteur, KM1 avant, KM2 arrière',pow:powInv,motor:'m3',dm:1,mech:['KM1','KM2'],dev:{Q1:{t:'dm',name:'Disjoncteur moteur'},KM1:KMD('Sens avant'),KM2:KMD('Sens arrière')}},
+  yd:{name:'Étoile-triangle : KM1 étoile, KM2 ligne (bloc tempo), KM3 triangle, F1',pow:powYD,motor:'m6',dev:{F1:F1D,KM1:KMD('Étoile'),KM2:{t:'km',name:'Ligne + bloc temporisé',tempo:1},KM3:KMD('Triangle')}}
+};
+const E=(t,ref,tm)=>({t,ref,tm:tm?1:0}), R=(slots,load,from)=>({slots:slots.map(s=>Array.isArray(s)?s:[s]),load,from:from||null});
+const CO=r=>({t:'coil',ref:r}),LA=r=>({t:'lamp',ref:r});
+const MAIN_DIRECT=()=>[R([E('nc','F1'),E('nc','S1'),[E('no','S2'),E('no','KM1')]],CO('KM1'))];
+const EXOS=[
+{id:'libre',lvl:0,title:'Atelier libre',tpl:null,goal:"Construisez n'importe quel schéma de commande, choisissez la partie puissance, puis faites-le fonctionner avec le pupitre.",hint:"Commencez par une branche : ajoutez des contacts en série, des contacts en parallèle avec « ∥ + », puis choisissez la bobine ou le voyant au bout.",start:()=>[R([],null)],tests:[]},
+{id:'voyant',lvl:1,title:'Commander un voyant',tpl:'aucun',goal:"Le voyant H1 doit s'allumer tant que l'on appuie sur le bouton S2, et s'éteindre dès qu'on le relâche.",hint:"Un seul contact suffit : le contact à fermeture (NO 3-4) de S2, en série avec H1.",
+ sol:()=>[R([E('no','S2')],LA('H1'))],
+ tests:[{n:'Au repos, H1 est éteint',s:[['exp',{H1:false}]]},{n:"Appui sur S2 : H1 s'allume",s:[['press','S2'],['exp',{H1:true}]]},{n:"Relâchement de S2 : H1 s'éteint",s:[['press','S2'],['release','S2'],['exp',{H1:false}]]}]},
+{id:'nf',lvl:1,title:'Le contact à ouverture',tpl:'aucun',goal:"Le voyant H2 doit être allumé au repos et s'éteindre quand on appuie sur S1.",hint:"Utilisez le contact à ouverture (NF 1-2) de S1.",
+ sol:()=>[R([E('nc','S1')],LA('H2'))],
+ tests:[{n:'Au repos, H2 est allumé',s:[['exp',{H2:true}]]},{n:"Appui sur S1 : H2 s'éteint",s:[['press','S1'],['exp',{H2:false}]]},{n:'Relâchement : H2 se rallume',s:[['press','S1'],['release','S1'],['exp',{H2:true}]]}]},
+{id:'et-ou',lvl:2,title:'Fonctions ET et OU',tpl:'aucun',goal:"H1 s'allume seulement si S2 ET S3 sont appuyés en même temps. H3 s'allume si S2 OU S3 est appuyé.",hint:"ET : deux contacts en série. OU : deux contacts en parallèle (bouton « ∥ + » d'un élément).",
+ sol:()=>[R([E('no','S2'),E('no','S3')],LA('H1')),R([[E('no','S2'),E('no','S3')]],LA('H3'))],
+ tests:[{n:'Au repos : H1 et H3 éteints',s:[['exp',{H1:false,H3:false}]]},{n:'S2 seul : H1 éteint, H3 allumé',s:[['press','S2'],['exp',{H1:false,H3:true}]]},{n:'S3 seul : H1 éteint, H3 allumé',s:[['press','S3'],['exp',{H1:false,H3:true}]]},{n:'S2 et S3 : H1 et H3 allumés',s:[['press','S2'],['press','S3'],['exp',{H1:true,H3:true}]]}]},
+{id:'relais',lvl:2,title:'Le contacteur auxiliaire',tpl:'aucun',goal:"Un appui sur S2 alimente le contacteur auxiliaire KA1. Quand KA1 est enclenché, H1 s'allume et H2 s'éteint.",hint:"Trois branches : S2 → bobine KA1 ; contact NO 13-14 de KA1 → H1 ; contact NF 21-22 de KA1 → H2.",
+ sol:()=>[R([E('no','S2')],CO('KA1')),R([E('no','KA1')],LA('H1')),R([E('nc','KA1')],LA('H2'))],
+ tests:[{n:'Au repos : KA1 au repos, H1 éteint, H2 allumé',s:[['exp',{KA1:false,H1:false,H2:true}]]},{n:'Appui sur S2 : KA1 enclenché, H1 allumé, H2 éteint',s:[['press','S2'],['exp',{KA1:true,H1:true,H2:false}]]}]},
+{id:'automaintien',lvl:3,title:'Marche-arrêt avec auto-maintien',tpl:'direct',goal:"Une impulsion sur S2 (marche) démarre le moteur : KM1 doit rester enclenché après le relâchement. S1 (arrêt) l'arrête, le relais thermique F1 aussi. L'arrêt est prioritaire sur la marche.",hint:"F1 (NF 95-96) et S1 (NF) en série ; S2 (NO) en parallèle avec un contact NO de KM1 (auto-maintien) ; puis la bobine KM1.",
+ sol:MAIN_DIRECT,
+ tests:[{n:'Au repos, KM1 est au repos',s:[['exp',{KM1:false}]]},{n:'Impulsion sur S2 : KM1 reste enclenché',s:[['pulse','S2'],['exp',{KM1:true}]]},{n:'Impulsion sur S1 : KM1 retombe',s:[['pulse','S2'],['pulse','S1'],['exp',{KM1:false}]]},{n:'S1 maintenu + S2 : pas de démarrage',s:[['press','S1'],['pulse','S2'],['exp',{KM1:false}]]},{n:'Déclenchement de F1 : KM1 retombe',s:[['pulse','S2'],['trip','F1'],['exp',{KM1:false}]]}]},
+{id:'signalisation',lvl:3,title:'Voyants marche et défaut',tpl:'direct',goal:"Complétez le schéma : H1 (vert) signale la marche du moteur, H2 (orange) le déclenchement du relais thermique F1.",hint:"Deux nouvelles branches depuis le rail : contact NO de KM1 → H1 ; contact NO 97-98 de F1 → H2.",
+ start:MAIN_DIRECT,sol:()=>[...MAIN_DIRECT(),R([E('no','KM1')],LA('H1')),R([E('no','F1')],LA('H2'))],
+ tests:[{n:'Au repos : H1 et H2 éteints',s:[['exp',{H1:false,H2:false}]]},{n:'En marche : H1 allumé',s:[['pulse','S2'],['exp',{KM1:true,H1:true,H2:false}]]},{n:'F1 déclenché : moteur arrêté, H2 allumé',s:[['pulse','S2'],['trip','F1'],['exp',{KM1:false,H1:false,H2:true}]]}]},
+{id:'deux-postes',lvl:4,title:'Commande depuis deux postes',tpl:'direct',goal:"Le moteur doit pouvoir être démarré depuis S2 ou S3 et arrêté depuis S1 ou S4. F1 protège le moteur.",hint:"Arrêts (NF) en série, marches (NO) en parallèle avec l'auto-maintien de KM1.",
+ sol:()=>[R([E('nc','F1'),E('nc','S1'),E('nc','S4'),[E('no','S2'),E('no','S3'),E('no','KM1')]],CO('KM1'))],
+ tests:[{n:'Marche par S2',s:[['pulse','S2'],['exp',{KM1:true}]]},{n:'Marche par S3',s:[['pulse','S3'],['exp',{KM1:true}]]},{n:'Arrêt par S1',s:[['pulse','S2'],['pulse','S1'],['exp',{KM1:false}]]},{n:'Arrêt par S4',s:[['pulse','S3'],['pulse','S4'],['exp',{KM1:false}]]},{n:'S4 maintenu + S3 : pas de démarrage',s:[['press','S4'],['pulse','S3'],['exp',{KM1:false}]]}]},
+{id:'urgence',lvl:4,title:"Arrêt d'urgence",tpl:'direct',goal:"Ajoutez l'arrêt d'urgence SU (à accrochage) : il doit arrêter le moteur immédiatement et empêcher tout redémarrage tant qu'il n'est pas déverrouillé.",hint:"Le contact NF de SU se place en série, en tête, avec les autres arrêts.",
+ start:MAIN_DIRECT,sol:()=>[R([E('nc','SU'),E('nc','F1'),E('nc','S1'),[E('no','S2'),E('no','KM1')]],CO('KM1'))],
+ tests:[{n:'Marche normale',s:[['pulse','S2'],['exp',{KM1:true}]]},{n:'SU arrête le moteur',s:[['pulse','S2'],['latch','SU'],['exp',{KM1:false}]]},{n:'SU verrouillé : pas de redémarrage',s:[['latch','SU'],['pulse','S2'],['exp',{KM1:false}]]},{n:'SU déverrouillé : redémarrage possible',s:[['latch','SU'],['unlatch','SU'],['pulse','S2'],['exp',{KM1:true}]]}]},
+{id:'tempo',lvl:4,title:'Signalisation temporisée',tpl:'aucun',opts:{delay:3},goal:"Un appui sur S2 enclenche KA1, qui s'auto-maintient, ainsi que le relais temporisé KT1. Le voyant H3 doit s'allumer 3 s plus tard. S1 arrête tout.",hint:"KA1 avec auto-maintien ; une branche part après l'auto-maintien vers la bobine KT1 ; H3 est commandé par le contact NO temporisé (67-68) de KT1.",
+ sol:()=>[R([E('nc','S1'),[E('no','S2'),E('no','KA1')]],CO('KA1')),R([],CO('KT1'),{r:0,k:2}),R([E('no','KT1',1)],LA('H3'))],
+ tests:[{n:'Impulsion sur S2 : KA1 enclenché, H3 encore éteint',s:[['pulse','S2'],['exp',{KA1:true,H3:false}]]},{n:'H3 toujours éteint après 1,5 s',s:[['pulse','S2'],['wait',1500],['exp',{H3:false}]]},{n:'H3 allumé après 3 s',s:[['pulse','S2'],['wait',3300],['exp',{H3:true}]]},{n:'S1 éteint tout',s:[['pulse','S2'],['wait',3300],['pulse','S1'],['exp',{KA1:false,H3:false}]]}]},
+{id:'deux-sens',lvl:5,title:'Deux sens de marche',tpl:'inv',opts:{mech:false},goal:"S2 : marche avant (KM1). S3 : marche arrière (KM2). S1 : arrêt commun. KM1 et KM2 ne doivent jamais être enclenchés ensemble : prévoyez le verrouillage électrique. Le contrôle se fait sans verrouillage mécanique.",hint:"Branche 1 : S1, puis S2 ∥ KM1, puis NF de KM2, puis bobine KM1. Branche 2 : elle part de la branche 1 après S1 ; S3 ∥ KM2, NF de KM1, bobine KM2.",
+ sol:()=>[R([E('nc','S1'),[E('no','S2'),E('no','KM1')],E('nc','KM2')],CO('KM1')),R([[E('no','S3'),E('no','KM2')],E('nc','KM1')],CO('KM2'),{r:0,k:1})],
+ tests:[{n:'Marche avant',s:[['pulse','S2'],['exp',{KM1:true,KM2:false}]]},{n:'Marche arrière',s:[['pulse','S3'],['exp',{KM1:false,KM2:true}]]},{n:'S3 sans effet pendant la marche avant',s:[['pulse','S2'],['pulse','S3'],['exp',{KM1:true,KM2:false}]]},{n:'S2 sans effet pendant la marche arrière',s:[['pulse','S3'],['pulse','S2'],['exp',{KM1:false,KM2:true}]]},{n:'Arrêt par S1',s:[['pulse','S2'],['pulse','S1'],['exp',{KM1:false,KM2:false}]]}]},
+{id:'yd',lvl:6,title:'Démarrage étoile-triangle',tpl:'yd',opts:{delay:3},never:[['KM1','KM3']],goal:"S2 enclenche KM1 (étoile) puis KM2 (ligne). À la fin de la temporisation du bloc de KM2, KM1 retombe et KM3 (triangle) s'enclenche. S1 et F1 arrêtent tout. KM1 et KM3 ne doivent jamais être fermés ensemble.",hint:"Branche KM1 : F1, S1, S2 ∥ KM2, NF temporisé 55-56 de KM2, NF de KM3. Branche KM2 (après S2 ∥ KM2) : NO de KM1 ∥ NO de KM2. Branche KM3 (au même endroit) : NO temporisé 67-68 de KM2, NF de KM1.",
+ sol:()=>[R([E('nc','F1'),E('nc','S1'),[E('no','S2'),E('no','KM2')],E('nc','KM2',1),E('nc','KM3')],CO('KM1')),R([[E('no','KM1'),E('no','KM2')]],CO('KM2'),{r:0,k:3}),R([E('no','KM2',1),E('nc','KM1')],CO('KM3'),{r:0,k:3})],
+ tests:[{n:'Démarrage en étoile : KM1 et KM2',s:[['pulse','S2'],['exp',{KM1:true,KM2:true,KM3:false}]]},{n:'Passage en triangle après la temporisation',s:[['pulse','S2'],['wait',3500],['exp',{KM1:false,KM2:true,KM3:true}]]},{n:'S1 arrête tout',s:[['pulse','S2'],['wait',3500],['pulse','S1'],['exp',{KM1:false,KM2:false,KM3:false}]]},{n:'F1 arrête tout',s:[['pulse','S2'],['trip','F1'],['exp',{KM1:false,KM2:false,KM3:false}]]}]}
+];
+const ATELIER={id:'atelier',tab:'Atelier',title:'Atelier : construire et simuler ses schémas',
+ intro:"Construisez le circuit de commande branche par branche : contacts en série, contacts en parallèle, puis la bobine ou le voyant au bout. Le schéma développé se dessine et se simule aussitôt avec la partie puissance choisie. Les exercices vont du voyant commandé par un bouton jusqu'au démarrage étoile-triangle.",
+ steps:["Choisissez un exercice : son niveau, son cahier des charges et sa partie puissance s'affichent.","Dans chaque branche, choisissez NO ou NF, puis l'appareil : il s'ajoute aussitôt en série. « ∥ + » sous un contact, puis un appareil, l'ajoute en parallèle.","Choisissez la charge au bout de la branche : bobine ou voyant.","Une branche peut partir du rail ou d'un point d'une branche précédente (après l'élément n).","Testez au pupitre, puis cliquez « Vérifier mon schéma »."],
+ keys:["Les contacts sont repérés automatiquement : boutons 1-2 / 3-4, auxiliaires 13-14, 21-22…, temporisés 55-56 / 67-68, relais thermique 95-96 / 97-98.","Le verrouillage électrique et l'auto-maintien se vérifient en simulation réelle, avec la temporisation en temps accéléré.","Votre travail est conservé dans ce navigateur."]};
+CIRCUITS.push(ATELIER);
+const QUIZTAB={id:'quiz',tab:'Quiz'};
+
+/* ---------- état ---------- */
+let C,ctrlNet,powNet,st,sol={},mode='',showPot=true,t0=performance.now(),samples=[],sampAcc=0,angle=0,lastSig='',fault=null,ptr=new Set(),VT=null,QUIET=false;
+const simNow=()=>VT!=null?VT:performance.now();
+function fresh(){
+  const o={};(C.opts||[]).forEach(x=>o[x.id]=x.def);
+  return {on:{Q1:true,Q2:true,Q3:true},pressed:{},latched:{},tripped:{},heat:0,kt0:{},ktDone:{},lit:{},blown:new Set(),faults:{},mot:{spd:0,I:0},mev:{},over:false,opts:st&&st.cid===C.id?st.opts:o,cid:C.id,probes:[],meas:0,tries:0,manual:{},ohm:{}};
+}
+
+/* ---------- mise en page automatique du circuit de commande ---------- */
+function measure(n){
+  if(n.k==='e'){n.w=1;n.h=EH+16;return}
+  n.c.forEach(measure);
+  if(n.k==='s'){n.w=Math.max(...n.c.map(c=>c.w));n.h=n.c.reduce((a,c)=>a+c.h,0)}
+  else{n.w=n.c.reduce((a,c)=>a+c.w,0);n.h=Math.max(...n.c.map(c=>c.h))+2*PG}
+}
+let nid=0;
+function lay(n,col,y0,y1,a,b,o){
+  const x=OX+col*CW+CW/2;
+  if(n.k==='e'){
+    if(n.t==='strap'){o.w.push({n:a,p:[[x,y0],[x,y1]]});o.e.push({...n,x,y:y0,na:a,nb:b,uid:'strap'+(++nid)});o.t.push({x:x+8,y:(y0+y1)/2,s:'pont',c:'tn',an:'start'});return}
+    const ey=n.load?y1-8-EH:y0+8;
+    o.w.push({n:a,p:[[x,y0],[x,ey]]});o.w.push({n:b,p:[[x,ey+EH],[x,y1]]});
+    let uid=n.t==='gap'?'gap'+(++nid):`${n.ref}:${n.a}-${n.b}`;
+    while(o.seen.has(uid))uid+="'";o.seen.add(uid);
+    o.e.push({...n,x,y:ey,na:a,nb:b,uid,lbl:'l'});
+    return;
+  }
+  if(n.k==='s'){
+    let y=y0,prev=a;
+    n.c.forEach((c,i)=>{const last=i===n.c.length-1,m=last?b:'n'+(++nid);lay(c,col,y,last?y1:y+c.h,prev,m,o);prev=m;y+=c.h});
+    return;
+  }
+  const ya=y0+PG,yb=y1-PG,xs=[];
+  o.w.push({n:a,p:[[x,y0],[x,ya]]});o.w.push({n:b,p:[[x,yb],[x,y1]]});
+  let cc=col;
+  n.c.forEach(c=>{xs.push(OX+cc*CW+CW/2);lay(c,cc,ya,yb,a,b,o);cc+=c.w});
+  if(xs.length>1){const xl=xs[xs.length-1];o.w.push({n:a,p:[[xs[0],ya],[xl,ya]]});o.w.push({n:b,p:[[xs[0],yb],[xl,yb]]});
+  xs.slice(0,-1).forEach(xx=>{o.d.push([xx,ya]);o.d.push([xx,yb])})}
+}
+function buildCtrl(){
+  const tree=C.ctrl(st.opts);measure(tree);nid=0;
+  const o={e:[],w:[],d:[],ln:[],t:[],g:[],rect:[],src:{L:'L',N:'N'},seen:new Set()};
+  const y0=34,y1=y0+tree.h;
+  lay(tree,0,y0,y1,'L','N',o);
+  o.w.push({n:'L',p:[[OX+CW/2,y0-12],[OX+CW/2,y0]]});
+  o.w.push({n:'N',p:[[OX+CW/2,y1],[OX+CW/2,y1+10]]});
+  o.t.push({x:OX+CW/2,y:y1+26,s:'0 V',c:'ph',an:'middle'});
+  o.W=OX*2+tree.w*CW;o.H=y1+40;o.yN=y1+10;
+  return o;
+}
+function addT1(pn,cn){
+  const [X0,X1]=pn.X,tA=pn.W+20,tB=tA+40,y=176,Ts=y+38,dxc=tB+48,dyc=0,xm=tB+22;
+  pn.wire('q0',[[X0,90],[tB,90],[tB,110]]);pn.dot(X0,90);
+  pn.wire('q1',[[X1,97],[tA,97],[tA,110]]);pn.dot(X1,97);
+  pn.el('cb','Q2',tA,110,'q1','tp1',0);pn.el('cb','Q2',tB,110,'q0','tp2',1);
+  pn.link([tA,tB],138);
+  pn.wire('tp1',[[tA,166],[tA,y]]);pn.wire('tp2',[[tB,166],[tB,y]]);
+  pn.e.push({t:'t1',ref:'T1',uid:'T1',na:'tp1',nb:'tp2',x:tA,x2:tB,y});
+  pn.txt(tA-8,y+36,'400 / 24 V','tn','end');
+  pn.gnd(tA-dxc+dxc-14,Ts+24);
+  cn.w.push({n:'L',p:[[tB-dxc,Ts],[tB-dxc,Ts+10],[xm-dxc,Ts+10],[xm-dxc,22],[OX+CW/2,22]]});
+  cn.d.push([OX+CW/2,22]);
+  cn.w.push({n:'N',p:[[tA-dxc,Ts],[tA-dxc,cn.yN],[OX+CW/2,cn.yN]]});
+  cn.w.push({n:'N',p:[[tA-dxc,Ts+18],[tA-dxc-14,Ts+18],[tA-dxc-14,Ts+24]]});cn.d.push([tA-dxc,Ts+18]);
+  cn.t.push({x:xm-dxc+6,y:16,s:'24 V~',c:'tn',an:'start'});
+  pn.dx=dxc;pn.dy=dyc;pn.TW=dxc+cn.W;pn.TH=Math.max(pn.H,cn.H+dyc);
+}
+function finish(net){
+  net.nodes=new Set();
+  net.w.forEach(w=>net.nodes.add(w.n));
+  net.e.forEach(e=>{if(e.ns)e.ns.forEach(n=>net.nodes.add(n));else{net.nodes.add(e.na);net.nodes.add(e.nb)}});
+  return net;
+}
+function buildNets(){
+  ctrlNet=buildCtrl();
+  powNet=C.pow?C.pow():null;
+  if(powNet)addT1(powNet,ctrlNet);
+  finish(ctrlNet);if(powNet)finish(powNet);
+}
+
+/* ---------- solveur ---------- */
+const devOf=e=>C.dev[e.ref]||{};
+function act(e){
+  const d=devOf(e);
+  if(e.tm)return !!st.ktDone[e.ref];
+  switch(d.t){
+    case 'pb':return !!st.pressed[e.ref];
+    case 'su':return !!st.latched[e.ref];
+    case 'th':return !!st.tripped[e.ref];
+    default:return !!st.on[e.ref]||!!st.manual[e.ref];
+  }
+}
+const isLoad=e=>['coil','lamp','wind','m3','t1'].includes(e.t);
+function conducts(e){
+  const f=st.faults[e.uid];
+  if(f==='open'||f==='cut'||f==='fuse')return false;
+  if(f==='weld')return true;
+  switch(e.t){
+    case 'strap':case 'th':return true;
+    case 'fuse':return !st.blown.has(e.uid);
+    case 'swf':return act(e)&&!st.blown.has(e.uid);
+    case 'no':case 'sw':case 'pno':case 'cb':case 'dmp':return act(e);
+    case 'nc':return !act(e);
+    default:return false;
+  }
+}
+const EMPTY=new Set();
+function solve(net){
+  const par=new Map();
+  const find=x=>{if(!par.has(x)){par.set(x,x);return x}let r=x;while(par.get(r)!==r)r=par.get(r);while(par.get(x)!==r){const n=par.get(x);par.set(x,r);x=n}return r};
+  net.nodes.forEach(find);
+  net.e.forEach(e=>{if(!isLoad(e)&&conducts(e))par.set(find(e.na),find(e.nb))});
+  const cp=new Map();
+  for(const [n,p] of Object.entries(net.live===false?{}:net.src)){const r=find(n);if(!cp.has(r))cp.set(r,new Set());cp.get(r).add(p)}
+  const pot=n=>cp.get(find(n))||EMPTY;
+  const shorts=[...cp.values()].some(s=>s.size>1);
+  const weak=n=>{
+    const s=pot(n);if(s.size)return s;
+    const r=find(n),out=new Set();
+    net.e.forEach(e=>{if(!isLoad(e))return;const ns=e.ns||[e.na,e.nb];if(ns.some(x=>find(x)===r))ns.forEach(x=>{if(find(x)!==r)pot(x).forEach(p=>out.add(p))})});
+    return out;
+  };
+  return {find,pot,weak,shorts};
+}
+const across=(s,e)=>{const a=s.pot(e.na),b=s.pot(e.nb);return (a.has('L')&&b.has('N'))||(a.has('N')&&b.has('L'))};
+function motorEval(ps){
+  if(!ps||!C.motor)return {};
+  const one=n=>{const s=ps.pot(n);return s.size===1?[...s][0]:null};
+  const ids=C.motor==='m3'?['U','V','W']:['u1_0','u1_1','u1_2'];
+  const ph=ids.map(one),pres=ph.filter(Boolean),dist=new Set(pres).size;
+  if(dist===3){
+    const i=p=>+p[1]-1,dir=((i(ph[1])-i(ph[0])+3)%3)===1?1:-1;
+    if(C.motor==='m3')return {run:1,dir,mode:'D'};
+    const r=[0,1,2].map(k=>ps.find('u2_'+k));
+    if(r[0]===r[1]&&r[1]===r[2]&&!ps.pot('u2_0').size)return {run:1,dir,mode:'Y'};
+    if([0,1,2].every(k=>one('u2_'+k)===ph[(k+1)%3]))return {run:1,dir,mode:'D'};
+    return {open:1};
+  }
+  if(dist===2)return {mono:1};
+  return {};
+}
+function blowFuses(net,ref){net.e.forEach(e=>{if((e.t==='fuse'||e.t==='swf')&&e.ref===ref&&conducts(e))st.blown.add(e.uid)})}
+const isTimer=r=>C.dev[r]&&(C.dev[r].t==='kt'||C.dev[r].tempo);
+function step(){
+  const now=simNow();
+  let g=0,ch=true;
+  while(ch&&g++<24){
+    ch=false;
+    sol.p=powNet?solve(powNet):null;
+    if(sol.p&&sol.p.shorts){
+      st.shortHit=true;
+      if(C.dm){st.on.Q1=false;log('Court-circuit entre phases ! Q1 déclenche (protection magnétique).',1)}
+      else{blowFuses(powNet,'Q1');log('Court-circuit entre phases ! Les fusibles du sectionneur Q1 fondent.',1)}
+      ch=true;continue;
+    }
+    if(sol.p){const a=sol.p.pot('tp1'),b=sol.p.pot('tp2');const live=a.size===1&&b.size===1&&[...a][0]!==[...b][0];if(live!==ctrlNet.live&&ctrlNet.live!==undefined)log(live?'T1 alimenté : la commande est sous 24 V':'T1 hors tension : plus de tension de commande',!live);ctrlNet.live=live}
+    sol.c=solve(ctrlNet);
+    if(sol.c.shorts){st.shortHit=true;st.on.Q3=false;log('Court-circuit dans la commande ! Q3 déclenche.',1);ch=true;continue}
+    const want={};
+    ctrlNet.e.forEach(e=>{if(e.t==='coil')want[e.ref]=(want[e.ref]||false)||(across(sol.c,e)&&st.faults[e.uid]!=='cut')});
+    if(C.mech&&st.opts.mech){const [a,b]=C.mech;if(want[a]&&want[b]){if(st.on[b])want[a]=false;else want[b]=false}}
+    for(const r in want){
+      if(!!st.on[r]!==want[r]){
+        st.on[r]=want[r];ch=true;
+        const d=C.dev[r]||{};
+        if(d.t==='kt')log(want[r]?`${r} alimenté : la temporisation démarre (${st.opts.delay} s)`:`${r} hors tension : temporisation remise à zéro`);
+        else log(`${r} (${d.name}) ${want[r]?'enclenché':'retombe'}`);
+      }
+    }
+    for(const r in C.dev){
+      if(!isTimer(r))continue;
+      if(st.on[r]){
+        if(st.kt0[r]==null)st.kt0[r]=now;
+        const dn=now-st.kt0[r]>=st.opts.delay*1000;
+        if(dn!==!!st.ktDone[r]){st.ktDone[r]=dn;ch=true;if(dn)log(`${r} : fin de temporisation, 55-56 s'ouvre, 67-68 se ferme`)}
+      }else{st.kt0[r]=null;if(st.ktDone[r]){st.ktDone[r]=false;ch=true}}
+    }
+  }
+  if(g>=24)log('Le circuit oscille (pompage) : vérifiez le schéma.',1);
+  ctrlNet.e.forEach(e=>{if(e.t!=='lamp')return;const l=across(sol.c,e)&&st.faults[e.uid]!=='cut';if(!!st.lit[e.ref]!==l){st.lit[e.ref]=l;log(`${e.ref} (${(C.dev[e.ref]||{}).name}) ${l?"s'allume":"s'éteint"}`)}});
+  const ev=motorEval(sol.p),k=JSON.stringify(ev);
+  if(k!==JSON.stringify(st.mev)&&C.motor){
+    if(ev.run)log(`M1 sous tension : sens ${ev.dir>0?'avant':'arrière'}${C.motor==='m6'?(ev.mode==='Y'?', couplage étoile':', couplage triangle'):''}`);
+    else if(ev.mono)log('M1 ne reçoit que deux phases : marche en monophasé, il ronfle et chauffe',1);
+    else if(st.mev.run||st.mev.mono)log('M1 hors tension : il ralentit en roue libre');
+    st.mev=ev;
+  }
+}
+
+/* ---------- journal ---------- */
+function log(s,k){
+  if(QUIET)return;
+  const li=document.createElement('li');
+  const t=document.createElement('time');t.textContent=((performance.now()-t0)/1000).toFixed(1)+' s';
+  const sp=document.createElement('span');sp.textContent=s;if(k)sp.className='k';
+  li.append(t,sp);const L=$('#log');L.prepend(li);while(L.children.length>80)L.lastChild.remove();
+}
+
+/* ---------- dessin ---------- */
+function wc(net,n){
+  if(!showPot)return '';
+  const s=(net==='c'?sol.c:sol.p).pot(n);
+  if(!s.size)return '';
+  if(s.size>1)return 'wx';
+  return 'w'+[...s][0];
+}
+/* un voyant blanc allumé s'affiche en blanc chaud, visible sur la feuille */
+const litCol=c=>/^#f[0-9a-f]f[0-9a-f]f[0-9a-f]$/i.test(c)?'#ffe066':c;
+const pth=p=>'M'+p.map(q=>q.join(' ')).join('L');
+const CLICK=['pb','sw','cb','dm','su'];
+function sym(e,net){
+  const {x,y}=e,c=n=>'w '+wc(net,n);
+  let s='';
+  const L=(d,cl)=>`<path class="${cl}" d="${d}"/>`;
+  const stubs=(t,b)=>L(`M${x} ${y}V${y+t}`,c(e.na))+L(`M${x} ${y+b}V${y+EH}`,c(e.nb));
+  const d=devOf(e);
+  const hasAct=(d.t==='pb'||d.t==='th'||d.t==='su'||e.tm)&&net==='c';
+  const lx=x-(hasAct?34:e.t==='dmp'?46:e.t==='swf'?24:14);
+  const lab=()=>e.lbl==='r'?`<text class="ref" x="${x+18}" y="${y+32}">${e.ref}</text>`:e.lbl?`<text class="ref" x="${lx}" y="${y+32}" text-anchor="end">${e.ref}</text>`:'';
+  const tn=()=>e.a?`<text class="tn" x="${x+8}" y="${y+12}">${e.a}</text><text class="tn" x="${x+8}" y="${y+53}">${e.b}</text>`:'';
+  switch(e.t){
+    case 'no':case 'nc':case 'sw':case 'pno':case 'cb':case 'dmp':{
+      const a=act(e),cl=e.t==='nc'?!a:a;
+      s+=stubs(18,38);
+      let blade,mx,my;
+      if(e.t==='nc'){s+=L(`M${x} ${y+18}H${x+11}`,'s');blade=cl?[x+13,y+15]:[x+15,y+28];mx=cl?x+6:x+8;my=cl?y+27:y+33}
+      else{blade=cl?[x-2,y+17]:[x-12,y+19];mx=cl?x-1:x-6;my=y+28}
+      if(e.t==='sw')s+=L(`M${x-5} ${y+18}H${x+5}`,'s');
+      if(e.t==='pno')s+=L(`M${x} ${y+12}a4 4 0 0 0 0 8`,'s');
+      if(e.t==='cb'||e.t==='dmp')s+=L(`M${x-4} ${y+14}l8 8M${x+4} ${y+14}l-8 8`,'s');
+      if(e.t==='dmp'&&e.lbl)s+=`<rect class="s" x="${x-40}" y="${y+20}" width="16" height="16"/><text class="tn" x="${x-32}" y="${y+32}" text-anchor="middle">I&gt;</text>`;
+      s+=L(`M${x} ${y+38}L${blade[0]} ${blade[1]}`,c(e.nb).replace('w ','s w '));
+      if(hasAct){
+        const ax=x-22;
+        s+=`<path class="mech" d="M${mx} ${my}H${ax}"/>`;
+        if(d.t==='pb')s+=L(`M${ax} ${my-7}V${my+7}M${ax} ${my-7}h5M${ax} ${my+7}h5`,'s');
+        else if(d.t==='su')s+=L(`M${ax} ${my-8}V${my+8}M${ax-1} ${my-8}a8 8 0 0 0 0 16M${(mx+ax)/2-3} ${my-6}l3 6l3-6`,'s');
+        else if(d.t==='th')s+=`<rect class="s" x="${ax-10}" y="${my-6}" width="10" height="12"/>`+L(`M${ax-8} ${my+3}h3v-6h3`,'s');
+        else s+=L(`M${ax} ${my-6}a6 6 0 0 0 0 12`,'s');
+      }
+      s+=lab()+(net==='c'?tn():'');
+      break;}
+    case 'coil':{
+      const on=!!st.on[e.ref],man=!on&&!!st.manual[e.ref];
+      s+=stubs(17,39)+`<rect class="coil${on?' on':''}${man?' man':''}" x="${x-17}" y="${y+17}" width="34" height="22"/>`;
+      if(isTimer(e.ref)){if(d.t==='kt')s+=L(`M${x-17} ${y+17}l8 22M${x-9} ${y+17}l-8 22`,'s');s+=`<rect x="${x-17}" y="${y+42}" width="34" height="4" fill="var(--rule)"/><rect id="kt-${e.ref}" x="${x-17}" y="${y+42}" width="0" height="4" fill="#1c7ed6"/>`}
+      s+=`<text class="ref" x="${x-24}" y="${y+32}" text-anchor="end">${e.ref}</text>`+tn();
+      break;}
+    case 'lamp':{
+      const on=!!st.lit[e.ref],col=litCol(d.col);
+      s+=stubs(16,40)+(on?`<circle cx="${x}" cy="${y+28}" r="19" fill="${col}" opacity=".45"/>`:'')+`<circle class="lamp" cx="${x}" cy="${y+28}" r="12" style="${on?`fill:${col}`:''}"/>`+L(`M${x-8.5} ${y+19.5}l17 17M${x+8.5} ${y+19.5}l-17 17`,'s');
+      s+=`<text class="ref" x="${x-18}" y="${y+32}" text-anchor="end">${e.ref}</text>`+tn();
+      break;}
+    case 'gap':{
+      s+=stubs(14,42)+`<rect class="gap" x="${x-18}" y="${y+14}" width="36" height="28" rx="4"/><text class="tn" x="${x}" y="${y+32}" text-anchor="middle">?</text><text class="tn" x="${x+22}" y="${y+32}">à compléter</text>`;
+      break;}
+    case 'swf':{
+      const a=act(e),bl=st.blown.has(e.uid),ang=a?0:-24;
+      s+=L(`M${x} ${y}V${y+10}`,c(e.na))+L(`M${x} ${y+46}V${y+EH}`,c(e.nb));
+      s+=L(`M${x-5} ${y+10}H${x+5}`,'s');
+      s+=`<g transform="rotate(${ang} ${x} ${y+46})">`+L(`M${x} ${y+46}V${y+12}`,c(e.nb).replace('w ','s w '))+`<rect class="fuse" x="${x-5}" y="${y+20}" width="10" height="20"/>`+L(`M${x} ${y+20}V${y+40}`,'s')+(bl?L(`M${x-8} ${y+22}l16 16M${x+8} ${y+22}l-16 16`,'blown'):'')+`</g>`;
+      s+=lab();
+      break;}
+    case 'fuse':{
+      s+=stubs(10,46)+`<rect class="fuse" x="${x-6}" y="${y+10}" width="12" height="36"/>`+L(`M${x} ${y+10}V${y+46}`,'s');
+      if(st.blown.has(e.uid))s+=L(`M${x-9} ${y+16}l18 24M${x+9} ${y+16}l-18 24`,'blown');
+      s+=lab();
+      break;}
+    case 'th':{
+      s+=L(`M${x} ${y}V${y+20}H${x+4}V${y+36}H${x}V${y+56}`,c(e.na))+`<rect class="s" x="${x-8}" y="${y+12}" width="16" height="32"/>`+lab();
+      break;}
+    case 'wind':{
+      const on=st.mev.run&&!st.mev.open;
+      s+=L(`M${x} ${y}V${y+10}`,c(e.na))+L(`M${x} ${y+46}V${y+56}`,c(e.nb));
+      s+=`<path class="s wind${on?' on':''}" d="M${x} ${y+10}a5 4.5 0 0 1 0 9a5 4.5 0 0 1 0 9a5 4.5 0 0 1 0 9a5 4.5 0 0 1 0 9"/>`;
+      break;}
+    case 't1':{
+      const a=x,b=e.x2,cc=n=>'w '+wc('c',n);
+      s+=L(`M${a} ${y}V${y+6}`,c(e.na))+L(`M${b} ${y}V${y+6}`,c(e.nb));
+      s+=L(`M${a} ${y+6}`+' a5 5 0 0 0 10 0'.repeat(4),'s');
+      s+=L(`M${a-5} ${y+16}H${b+5}M${a-5} ${y+20}H${b+5}`,'s');
+      s+=L(`M${a} ${y+32}`+' a5 5 0 0 1 10 0'.repeat(4),'s');
+      s+=L(`M${a} ${y+32}V${y+38}`,cc('N'))+L(`M${b} ${y+32}V${y+38}`,cc('L'));
+      s+=`<text class="ref" x="${a-8}" y="${y+23}" text-anchor="end">T1</text>`;
+      break;}
+    case 'm3':{
+      const r=30,run=st.mev.run;
+      e.X.forEach((xx,i)=>{const ex=x+(xx-x)*.55;s+=L(`M${xx} ${e.yt}L${ex} ${y-r*.86}`,c(e.ns[i]))});
+      s+=`<circle class="mot${run?' run':''}" cx="${x}" cy="${y}" r="${r}"/><text class="ref" x="${x}" y="${y}" text-anchor="middle">M</text><text class="tn" x="${x}" y="${y+14}" text-anchor="middle">3~</text><text class="ref" x="${x-r-6}" y="${y+4}" text-anchor="end">M1</text>`;
+      break;}
+  }
+  if(e.t==='strap')return '';
+  const ck=CLICK.includes(d.t);
+  const w=e.t==='t1'?92:52,h=e.t==='m3'?68:e.t==='t1'?40:EH;
+  return `<g data-uid="${e.uid}" class="${ck?'pbk':''}"><rect class="hit" x="${x-26}" y="${e.t==='m3'?y-34:y}" width="${w}" height="${h}"/>${s}</g>`;
+}
+function drawNet(net,key){
+  let h='';
+  net.rect.forEach(r=>h+=`<rect class="mframe" x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}"/>`);
+  net.w.forEach(w=>h+=`<path class="w ${wc(key,w.n)}" d="${pth(w.p)}"/>`);
+  net.ln.forEach(l=>h+=`<path class="mech" d="M${l[0]} ${l[1]}H${l[2]}"/>`);
+  net.d.forEach(d=>h+=`<circle class="dot" cx="${d[0]}" cy="${d[1]}" r="3"/>`);
+  net.g.forEach(([gx,gy])=>h+=`<path class="s" d="M${gx} ${gy}v6M${gx-9} ${gy+6}h18M${gx-6} ${gy+10}h12M${gx-3} ${gy+14}h6"/>`);
+  net.e.forEach(e=>h+=sym(e,key));
+  net.t.forEach(t=>h+=`<text class="${t.c}" x="${t.x}" y="${t.y}" text-anchor="${t.an==='start'?'start':t.an==='end'?'end':'middle'}">${t.s}</text>`);
+  if(mode==='meter'||mode==='ohm')net.w.forEach(w=>h+=`<path class="whit" data-n="${w.n}" data-net="${key}" d="${pth(w.p)}"/>`);
+  st.probes.forEach((p,i)=>{if(p.net===key)h+=`<circle class="probe" cx="${p.x}" cy="${p.y}" r="7" fill="${i?'#e03131':'#15181b'}"/>`});
+  return h;
+}
+function draw(){
+  const svg=$('#svgC');let W,H,h;
+  if(powNet){W=powNet.TW;H=powNet.TH;h=`<g class="net" data-net="p">${drawNet(powNet,'p')}</g><g class="net" data-net="c" transform="translate(${powNet.dx} ${powNet.dy})">${drawNet(ctrlNet,'c')}</g>`}
+  else{W=ctrlNet.W;H=ctrlNet.H;h=`<g class="net" data-net="c">${drawNet(ctrlNet,'c')}</g>`}
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.style.maxWidth=Math.round(W*1.35)+'px';
+  svg.style.minWidth=Math.round(W*.78)+'px';
+  svg.innerHTML=h;
+}
+function render(){
+  const sig=JSON.stringify([st.manual,st.on,st.pressed,st.latched,st.tripped,st.ktDone,[...st.blown],st.lit,st.mev,showPot,mode,st.probes,st.opts,ctrlNet.W,ctrlNet.H,ctrlNet.e.length]);
+  if(sig===lastSig)return;
+  lastSig=sig;
+  draw();
+  $('#sheets').classList.toggle('desig',mode==='desig');
+  document.querySelectorAll('[data-pb]').forEach(b=>b.classList.toggle('on',!!st.pressed[b.dataset.pb]));
+  document.querySelectorAll('[data-su]').forEach(b=>{b.classList.toggle('on',!!st.latched[b.dataset.su]);b.setAttribute('aria-pressed',!!st.latched[b.dataset.su])});
+  document.querySelectorAll('[data-lamp]').forEach(l=>l.classList.toggle('on',!!st.lit[l.dataset.lamp]));
+  const q=$('#q1');if(q)q.setAttribute('aria-pressed',st.on.Q1?'true':'false');
+  const th=C.therm;
+  if(th)$('#f1st').textContent=st.tripped[th]?(th==='Q1'?'Déclenché : réarmez puis refermez Q1':'Déclenché (97-98 fermé)'):'Armé';
+  $('#bFuse').hidden=!(st.blown.size||!st.on.Q2||!st.on.Q3);
+}
+
+/* ---------- pupitre ---------- */
+function usedRefs(){const u=new Set();ctrlNet.e.forEach(e=>e.ref&&u.add(e.ref));return u}
+function buildPanel(){
+  const used=usedRefs(),dm=C.dev.Q1&&C.dev.Q1.t==='dm';
+  let h=`<div><button class="q1" id="q1" aria-pressed="true" aria-label="Q1 ${C.dev.Q1.name}"><span style="left:4px;top:2px">0</span><span style="right:4px;top:2px">I</span></button><label><b>Q1</b>${dm?'Disjoncteur moteur':'Sectionneur'}</label></div>`;
+  for(const [r,d] of Object.entries(C.dev)){
+    if(!used.has(r))continue;
+    if(d.t==='pb')h+=`<div><button class="pb pb-${d.col}" data-pb="${r}" aria-label="${r} ${d.name}">${d.cap}</button><label><b>${r}</b>${d.name}</label></div>`;
+    if(d.t==='su')h+=`<div><button class="su" data-su="${r}" aria-pressed="false" aria-label="${r} ${d.name}"></button><label><b>${r}</b>Arrêt d'urgence</label></div>`;
+  }
+  for(const [r,d] of Object.entries(C.dev)){
+    if(used.has(r)&&d.t==='lamp')h+=`<div><div class="lampv" data-lamp="${r}" style="--c:${litCol(d.col)}"></div><label><b>${r}</b>${d.name}</label></div>`;
+  }
+  $('#ctl').innerHTML=h;
+  C.therm=C.dev.F1?'F1':dm?'Q1':null;
+  $('#relayBox').hidden=!C.therm;
+  $('#relT').textContent=C.therm==='Q1'?'Disjoncteur moteur Q1 (thermique)':'Relais thermique F1';
+  $('#bRearm').textContent='Réarmer '+(C.therm||'');
+  $('#motBox').hidden=!C.motor;
+  $('#capT').textContent='Schéma développé · puissance, transformateur, commande';
+  $('#capL').textContent='Puissance 400 V : marron L1 · noir L2 · gris L3 — Commande 24 V : rouge phase · bleu 0 V';
+  let o='';
+  (C.opts||[]).forEach(x=>{
+    if(x.range)o+=`<label for="o-${x.id}"><b>${x.label} : <span id="ov-${x.id}">${st.opts[x.id]}</span> s</b></label><input type="range" id="o-${x.id}" min="${x.range[0]}" max="${x.range[1]}" step="0.5" value="${st.opts[x.id]}">`;
+    else o+=`<label class="chk"><input type="checkbox" id="o-${x.id}" ${st.opts[x.id]?'checked':''}> ${x.label}</label>`;
+  });
+  $('#optBox').innerHTML=o?'<h3>Options du schéma</h3>'+o:'';
+  $('#optBox').hidden=!o;
+  (C.opts||[]).forEach(x=>{
+    const el=$('#o-'+x.id);
+    el.addEventListener('input',()=>{
+      st.opts[x.id]=x.range?+el.value:el.checked;
+      if(x.range)$('#ov-'+x.id).textContent=el.value;
+      else{log(`${x.label} : ${el.checked?'activé':'désactivé'}`,!el.checked);buildNets()}
+      lastSig='';
+    });
+  });
+}
+function press(r,on){
+  if(!!st.pressed[r]===on)return;
+  st.pressed[r]=on;
+  log(`${r} (${C.dev[r].name}) ${on?'appuyé':'relâché'}`);
+  step();render();
+}
+function toggleSU(r){st.latched[r]=!st.latched[r];log(st.latched[r]?`${r} enfoncé : arrêt d'urgence verrouillé`:`${r} déverrouillé (rotation de la tête)`,st.latched[r]);step();render()}
+function toggleQ1(){
+  if(!st.on.Q1&&st.tripped.Q1&&C.therm==='Q1'){log('Q1 est déclenché : réarmez-le (bouton Réarmer) avant de le refermer',1);return}
+  st.on.Q1=!st.on.Q1;log(`Q1 ${st.on.Q1?'fermé : installation sous tension':'ouvert : installation hors tension'}`);
+  if(st.on.Q1&&mode==='ohm'){leaveOhm();setMsg("Installation remise sous tension : l'ohmmètre a été retiré. On ne mesure jamais une résistance sous tension.")}
+  step();render();if(mode==='ohm')ohmList();
+}
+function toggleCB(r){st.on[r]=!st.on[r];log(`${r} ${st.on[r]?'fermé':'ouvert'}`);step();render()}
+
+/* ---------- chargement ---------- */
+function setView(kind){
+  $('#main').hidden=kind==='quiz';$('#quiz').hidden=kind!=='quiz';$('#ws').hidden=kind!=='atelier';
+  $('#explain').hidden=kind==='quiz';
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.id===kind||(C&&b.dataset.id===C.id&&kind!=='quiz')?'true':'false'));
+}
+function load(id,keepHash){
+  if(typeof hideTip==='function')hideTip();
+  if(id==='quiz'){setView('quiz');quizHome();if(!keepHash&&location.hash!=='#quiz')history.replaceState(null,'','#quiz');return}
+  C=CIRCUITS.find(c=>c.id===id)||CIRCUITS[1];
+  if(C.id==='atelier')wsConfigure();
+  st=null;st=fresh();fault=null;mode='';showPot=true;samples=[];
+  if(C.id==='atelier')Object.assign(st.opts,(curEx().opts)||{});
+  buildNets();
+  setView(C.id);
+  $('#cTitle').textContent=C.title;$('#cIntro').textContent=C.intro;
+  $('#cStepsT').textContent=C.id==='atelier'?'Mode d\'emploi':'Pas à pas';
+  $('#cSteps').innerHTML=C.steps.map(s=>`<li>${s}</li>`).join('');
+  $('#cKeys').innerHTML=C.keys.map(s=>`<li>${s}</li>`).join('');
+  $('#log').innerHTML='';t0=performance.now();
+  buildPanel();setMsg('');syncTools();$('#over').checked=false;
+  if(C.id==='atelier')wsRender();
+  log(`Schéma chargé : ${C.title}`);
+  lastSig='';step();render();
+  if(!keepHash&&location.hash!=='#'+C.id)history.replaceState(null,'','#'+C.id);
+}
+function setMsg(s,good){$('#msg').textContent=s;$('#msg').className=good?'good':''}
+function syncTools(){
+  $('#bPot').setAttribute('aria-pressed',showPot);
+  $('#bMeter').setAttribute('aria-pressed',mode==='meter');
+  $('#bOhm').setAttribute('aria-pressed',mode==='ohm');
+  $('#ohmBox').hidden=mode!=='ohm';if(mode==='ohm')ohmList();
+  $('#bDesig').setAttribute('aria-pressed',mode==='desig');
+  $('#meterBox').hidden=mode!=='meter'&&mode!=='ohm';
+  $('#bDesig').hidden=!fault;$('#bSol').hidden=!fault;
+  $('#bFault').textContent=fault?'Autre panne':'Nouvelle panne';
+}
+
+/* ---------- multimètre ---------- */
+function measureV(){
+  const [a,b]=st.probes;
+  if(!b){$('#mv').textContent='—';$('#mtxt').textContent='Pointe noire posée. Cliquez un second fil (V).';return}
+  if(a.net!==b.net){$('#mv').textContent='—';$('#mtxt').textContent='Les deux pointes doivent être sur le même circuit (puissance ou commande).';return}
+  const s=a.net==='c'?sol.c:sol.p,pa=s.weak(a.n),pb=s.weak(b.n);
+  let v=0;
+  if(pa.size===1&&pb.size===1){const x=[...pa][0],y=[...pb][0];if(x!==y)v=a.net==='c'?UC:400}
+  st.meas++;
+  $('#mv').textContent=v+' V';
+  $('#mtxt').textContent='Mesure n° '+st.meas+'. Cliquez un fil pour recommencer.';
+}
+
+/* ---------- ohmmètre : contrôles de continuité hors tension ---------- */
+const OHR={coilKM:85,coilKA:150,coilKT:200,lamp:450,t1p:28,t1s:0.8,wind:3.2};
+const coilR=r=>{const d=C.dev[r]||{};return d.t==='kt'?OHR.coilKT:r.startsWith('KA')?OHR.coilKA:OHR.coilKM};
+function ohmGraph(net,key){
+  const par=new Map(),find=x=>{if(!par.has(x))par.set(x,x);while(par.get(x)!==x){par.set(x,par.get(par.get(x)));x=par.get(x)}return x};
+  net.nodes.forEach(find);const res=[];
+  net.e.forEach(e=>{
+    const f=st.faults[e.uid];
+    if(e.t==='coil'){if(f!=='cut')res.push([e.na,e.nb,coilR(e.ref)]);return}
+    if(e.t==='lamp'){if(f!=='cut')res.push([e.na,e.nb,OHR.lamp]);return}
+    if(e.t==='t1'){res.push([e.na,e.nb,OHR.t1p]);return}
+    if(e.t==='wind'){res.push([e.na,e.nb,OHR.wind]);return}
+    if(e.t==='m3'){const [u,v,w]=e.ns;res.push([u,v,OHR.wind],[v,w,OHR.wind],[w,u,OHR.wind]);return}
+    if(e.t==='gap')return;
+    if(conducts(e)){find(e.na);find(e.nb);par.set(find(e.na),find(e.nb))}
+  });
+  if(key==='c')res.push(['L','N',OHR.t1s]); // secondaire de T1
+  return {find,res};
+}
+function ohmBetween(key,a,b){
+  const g=ohmGraph(key==='c'?ctrlNet:powNet,key),A=g.find(a),B=g.find(b);
+  if(A===B)return 0;
+  const adj=new Map(),add=(x,y,r)=>{if(!adj.has(x))adj.set(x,[]);adj.get(x).push([y,r])};
+  g.res.forEach(([x,y,r])=>{const X=g.find(x),Y=g.find(y);if(X!==Y){add(X,Y,r);add(Y,X,r)}});
+  const seen=new Set([A]),q=[A];while(q.length){const x=q.shift();(adj.get(x)||[]).forEach(([y])=>{if(!seen.has(y)){seen.add(y);q.push(y)}})}
+  if(!seen.has(B))return Infinity;
+  const ids=[...seen].filter(x=>x!==B),ix=new Map(ids.map((x,i)=>[x,i])),n=ids.length;
+  const M=ids.map(()=>new Array(n+1).fill(0));
+  g.res.forEach(([x,y,r])=>{const X=g.find(x),Y=g.find(y);if(X===Y||!seen.has(X))return;const c=1/r;
+    if(ix.has(X))M[ix.get(X)][ix.get(X)]+=c;if(ix.has(Y))M[ix.get(Y)][ix.get(Y)]+=c;
+    if(ix.has(X)&&ix.has(Y)){M[ix.get(X)][ix.get(Y)]-=c;M[ix.get(Y)][ix.get(X)]-=c}});
+  M[ix.get(A)][n]=1;
+  for(let i=0;i<n;i++){let p=i;for(let k=i+1;k<n;k++)if(Math.abs(M[k][i])>Math.abs(M[p][i]))p=k;[M[i],M[p]]=[M[p],M[i]];
+    for(let k=0;k<n;k++){if(k===i||!M[i][i])continue;const f=M[k][i]/M[i][i];for(let j=i;j<=n;j++)M[k][j]-=f*M[i][j]}}
+  const ia=ix.get(A);return M[ia][n]/M[ia][ia];
+}
+const fmtR=r=>r===Infinity?'OL':r<0.05?'0,0 Ω':r>=1000?(r/1000).toFixed(2).replace('.',',')+' kΩ':(r<10?r.toFixed(1):Math.round(r)).toString().replace('.',',')+' Ω';
+const sameR=(a,b)=>a===b||(a!==Infinity&&b!==Infinity&&Math.abs(a-b)<=Math.max(0.05,b*0.05));
+/* valeur attendue : même mesure sur le circuit sain, dans l'état demandé */
+function ohmExpect(c){
+  const sv=[st.pressed,st.manual,st.faults,st.tripped];
+  st.pressed=Object.assign({},c.st.pressed);st.manual=Object.assign({},c.st.manual);st.faults={};st.tripped={};
+  try{return ohmBetween(c.net,c.ns[0],c.ns[1])}finally{[st.pressed,st.manual,st.faults,st.tripped]=sv}
+}
+const stateIs=x=>{const on=o=>Object.keys(o).filter(k=>o[k]).sort().join();return on(st.pressed)===on(x.pressed)&&on(st.manual)===on(x.manual)};
+function ohmChecks(){
+  const L=[{id:'cons',t:'Consigner : ouvrir Q1 (hors tension)',auto:1}],els=ctrlNet.e,seen=new Set(),REP={pressed:{},manual:{}};
+  const dev=e=>C.dev[e.ref]||{},add=(id,net,ns,t,stt)=>L.push({id,net,ns,t,st:stt||REP});
+  els.filter(e=>e.t==='coil').forEach(e=>{if(seen.has(e.ref)||seen.size>2)return;seen.add(e.ref);add('b'+e.uid,'c',[e.na,e.nb],`Bobine ${e.ref} (A1-A2)`)});
+  const nc=els.find(e=>e.t==='nc'&&dev(e).t==='pb'),no=els.find(e=>e.t==='no'&&dev(e).t==='pb'&&!e.tm);
+  const P=r=>({pressed:{[r]:true},manual:{}}),M=r=>({pressed:{},manual:{[r]:true}});
+  if(nc){add('nc0'+nc.uid,'c',[nc.na,nc.nb],`${nc.ref} ${nc.a}-${nc.b} au repos`);add('nc1'+nc.uid,'c',[nc.na,nc.nb],`${nc.ref} ${nc.a}-${nc.b} maintenu appuyé`,P(nc.ref))}
+  if(no){add('no0'+no.uid,'c',[no.na,no.nb],`${no.ref} ${no.a}-${no.b} au repos`);add('no1'+no.uid,'c',[no.na,no.nb],`${no.ref} ${no.a}-${no.b} maintenu appuyé`,P(no.ref))}
+  const am=els.find(e=>e.t==='no'&&dev(e).t==='km'&&!e.tm);
+  if(am){add('am0'+am.uid,'c',[am.na,am.nb],`${am.ref} ${am.a}-${am.b} au repos`);add('am1'+am.uid,'c',[am.na,am.nb],`${am.ref} ${am.a}-${am.b}, contacteur enfoncé à la main`,M(am.ref))}
+  const th=els.find(e=>e.t==='nc'&&dev(e).t==='th');
+  if(th)add('th'+th.uid,'c',[th.na,th.nb],`${th.ref} ${th.a}-${th.b} (relais armé)`);
+  if(powNet){
+    const t1=powNet.e.find(e=>e.t==='t1');if(t1)add('t1','p',[t1.na,t1.nb],'Primaire de T1');
+    const m3=powNet.e.find(e=>e.t==='m3'),w=powNet.e.find(e=>e.t==='wind');
+    if(m3)add('m3','p',[m3.ns[0],m3.ns[1]],'Moteur M1 entre U et V');
+    if(w)add('w','p',[w.na,w.nb],'Enroulement M1 U1-U2');
+  }
+  L.forEach(c=>{if(!c.auto){c.exp=ohmExpect(c);c.t+=' : '+(c.exp===Infinity?'OL (ouvert)':c.exp<1?'0 Ω (continuité)':'≈ '+fmtR(c.exp))}});
+  return L;
+}
+function ohmList(){
+  const L=ohmChecks();
+  $('#ohmHelp').textContent=st.on.Q1?'Commencez par ouvrir Q1 : on ne mesure jamais une résistance sous tension.':'Posez les deux pointes sur les fils de part et d\'autre de l\'élément. Un bouton se maintient d\'un clic ; un clic sur une bobine enfonce le contacteur à la main.';
+  $('#ohmList').innerHTML=L.map(c=>{const r=c.auto?{ok:!st.on.Q1}:st.ohm[c.id];return `<li class="${r?(r.ok?'ok':'ko'):''}">${c.t}${r&&!r.ok&&r.v!=null?`<small>Mesuré : ${fmtR(r.v)} · élément suspect</small>`:''}</li>`}).join('');
+  const L2=L.filter(c=>!c.auto),done=L2.filter(c=>st.ohm[c.id]&&st.ohm[c.id].ok).length;
+  if(L2.length&&done===L2.length&&!st.ohmDone){st.ohmDone=1;setMsg(`Bravo : les ${done} contrôles de continuité sont réalisés.`,true);log('Contrôles de continuité terminés')}
+}
+function measureR(){
+  const [a,b]=st.probes;
+  if(!b){$('#mv').textContent='—';$('#mtxt').textContent='Pointe noire posée (COM). Cliquez un second fil (Ω).';return}
+  if(a.net!==b.net){$('#mv').textContent='—';$('#mtxt').textContent='Les deux pointes doivent être sur le même circuit (puissance ou commande).';return}
+  const s=a.net==='c'?sol.c:sol.p;
+  if(st.on.Q1||s.pot(a.n).size||s.pot(b.n).size){$('#mv').textContent='⚠';$('#mtxt').textContent=st.on.Q1?'Mesure interdite sous tension : ouvrez Q1 (consignation) avant d\'utiliser l\'ohmmètre.':'Ce point est encore sous tension (en amont de Q1) : mesure interdite.';log('Ohmmètre : tentative de mesure sous tension',1);return}
+  const r=ohmBetween(a.net,a.n,b.n);st.meas++;
+  $('#mv').textContent=fmtR(r)+(r<1?' ♪':'');
+  $('#mtxt').textContent=(r===Infinity?'Circuit ouvert (pas de continuité).':r<1?'Continuité : le buzzer sonne.':'Résistance d\'un récepteur.')+' Mesure n° '+st.meas+'.';
+  const key=[a.n,b.n].sort().join('|');
+  ohmChecks().forEach(c=>{if(c.auto||c.net!==a.net||[...c.ns].sort().join('|')!==key||!stateIs(c.st))return;st.ohm[c.id]={ok:sameR(r,c.exp),v:r}});
+  ohmList();
+}
+function leaveOhm(){
+  mode='';st.probes=[];
+  for(const r in st.pressed)st.pressed[r]=false;st.manual={};
+  syncTools();
+}
+function toggleManual(r){
+  if(st.on.Q1)return;st.manual[r]=!st.manual[r];
+  log(`${r} ${st.manual[r]?'enfoncé à la main (contrôle hors tension)':'relâché'}`);step();render();
+}
+
+/* ---------- pannes ---------- */
+const FDESC={fuse:'a son fusible fondu',open:'ne se ferme plus (contact défectueux ou fil desserré)',cut:'est coupé(e) intérieurement',weld:'est soudé (reste fermé)'};
+function newFault(){
+  const cand=[];
+  ctrlNet.e.forEach(e=>{
+    if(e.t==='strap'||e.t==='gap')return;
+    if(e.t==='coil'||e.t==='lamp')cand.push([e,'cut']);
+    else if(['no','nc','cb'].includes(e.t))cand.push([e,'open']);
+    if(e.t==='no'&&(C.dev[e.ref]||{}).t==='km'&&e.a==='13')cand.push([e,'weld']);
+  });
+  if(powNet)powNet.e.forEach(e=>{if(['fuse','pno','cb'].includes(e.t))cand.push([e,'open']);if(e.t==='swf')cand.push([e,'fuse'])});
+  let pick;do{pick=cand[Math.floor(Math.random()*cand.length)]}while(fault&&cand.length>1&&pick[0].uid===fault.uid);
+  const keep=st.opts;st=fresh();st.opts=keep;
+  fault={uid:pick[0].uid,kind:pick[1],e:pick[0]};
+  st.faults[fault.uid]=fault.kind;
+  showPot=false;mode='';
+  log('Une panne a été introduite.',1);
+  setMsg("Panne introduite : faites fonctionner l'installation, observez le symptôme, puis localisez le défaut au multimètre.");
+  syncTools();lastSig='';step();render();
+}
+function nameOf(e){
+  const what=e.t==='coil'?'La bobine':e.t==='lamp'?'Le voyant':e.t==='fuse'?'Le fusible':e.t==='swf'?'Le pôle du sectionneur':e.t==='pno'?'Le pôle de puissance':e.t==='cb'?'Le disjoncteur':'Le contact';
+  return `${what} ${e.ref}${e.a?' '+e.a+'-'+e.b:e.uid.includes('.')?' (pôle '+e.uid.split('.')[1]+')':''}`;
+}
+const allEls=()=>[...ctrlNet.e,...(powNet?powNet.e:[])];
+function designate(uid){
+  if(!fault)return;
+  st.tries++;
+  if(uid===fault.uid){
+    setMsg(`Bravo : ${nameOf(fault.e)} ${FDESC[fault.kind]}. Trouvé en ${st.meas} mesure(s) et ${st.tries} désignation(s).`,true);
+    log('Panne localisée : '+nameOf(fault.e));
+    delete st.faults[fault.uid];fault=null;mode='';showPot=true;syncTools();lastSig='';step();render();
+  }else{
+    const el=allEls().find(e=>e.uid===uid);
+    setMsg(`${el?nameOf(el):'Cet élément'} est sain. Continuez les mesures (${st.tries} essai${st.tries>1?'s':''}).`);
+  }
+}
+
+/* ---------- atelier ---------- */
+const WSKEY='simcmd-atelier-v1';
+let WS=(()=>{try{const v=JSON.parse(localStorage.getItem(WSKEY));if(v&&v.saves)return v}catch(e){}return {ex:'voyant',tplLibre:'direct',saves:{},done:[]}})();
+let wsHist=[];
+const curEx=()=>EXOS.find(x=>x.id===WS.ex)||EXOS[1];
+const wsSave=()=>{try{localStorage.setItem(WSKEY,JSON.stringify(WS))}catch(e){}};
+const rungs=()=>{const ex=curEx();if(!WS.saves[ex.id])WS.saves[ex.id]=(ex.start||(()=>[R([],null)]))();return WS.saves[ex.id]};
+const wsTplId=()=>curEx().tpl||WS.tplLibre;
+function wsConfigure(){
+  const t=TPL[wsTplId()],ex=curEx();
+  const dev={...BASE,...WSDEV,...t.dev};
+  ATELIER.dev=dev;ATELIER.pow=t.pow;ATELIER.motor=t.motor;ATELIER.dm=t.dm;ATELIER.mech=t.mech;
+  const usesTimer=rungs().some(r=>r.slots.flat().some(e=>e.tm)||(r.load&&isTimerDev(dev,r.load.ref)));
+  ATELIER.opts=[...(t.mech?[{id:'mech',label:'Verrouillage mécanique KM1 / KM2',def:!(ex.opts&&ex.opts.mech===false)}]:[]),{id:'delay',label:'Temporisation',range:[1,8],def:(ex.opts&&ex.opts.delay)||3}].filter(o=>o.id!=='delay'||usesTimer||dev.KM2&&dev.KM2.tempo);
+  ATELIER.ctrl=wsTree;
+}
+const isTimerDev=(dev,r)=>dev[r]&&(dev[r].t==='kt'||dev[r].tempo);
+function wsLeaf(el,cnt){
+  const d=C.dev[el.ref];if(!d)return null;
+  const key=el.ref+el.t+(el.tm?'t':''),i=cnt[key]||0;cnt[key]=i+1;
+  let ab;
+  if(d.t==='th')ab=el.t==='nc'?['95','96']:['97','98'];
+  else if(el.tm)ab=el.t==='no'?['67','68']:['55','56'];
+  else if(d.t==='pb'||d.t==='su')ab=(el.t==='no'?[['3','4'],['13','14'],['23','24']]:[['1','2'],['11','12'],['21','22']])[i%3];
+  else ab=(el.t==='no'?[['13','14'],['43','44'],['53','54'],['63','64'],['83','84']]:[['21','22'],['31','32'],['41','42'],['61','62'],['71','72']])[i%5];
+  return (el.t==='no'?NO:NC)(el.ref,ab[0],ab[1],{tm:el.tm?1:0});
+}
+function wsTree(){
+  const Rs=rungs(),cnt={};
+  const pOk=i=>{const f=Rs[i].from;return !!f&&f.r<i&&f.r>=0};
+  const slotN=sl=>{const ls=sl.map(el=>wsLeaf(el,cnt)).filter(Boolean);return !ls.length?null:ls.length===1?ls[0]:P(...ls)};
+  const loadN=l=>l&&C.dev[l.ref]?(l.t==='coil'?COIL(l.ref):LAMP(l.ref)):GAP();
+  const kids=ri=>Rs.map((x,i)=>i).filter(i=>pOk(i)&&Rs[i].from.r===ri);
+  function build(ri,start,split){
+    const r=Rs[ri],ks=kids(ri).map(i=>[i,Math.min(Rs[i].from.k,r.slots.length)]);
+    const cand=ks.filter(([,k])=>k>start||(k===start&&!split)).map(x=>x[1]);
+    const items=[];
+    if(!cand.length){for(let s=start;s<r.slots.length;s++){const n=slotN(r.slots[s]);if(n)items.push(n)}items.push(loadN(r.load));return S(...items)}
+    const k=Math.min(...cand);
+    for(let s=start;s<k;s++){const n=slotN(r.slots[s]);if(n)items.push(n)}
+    items.push(P(build(ri,k,true),...ks.filter(x=>x[1]===k).map(x=>build(x[0],0,false))));
+    return S(...items);
+  }
+  return SUP(...Rs.map((x,i)=>i).filter(i=>!pOk(i)).map(i=>build(i,0,false)));
+}
+const TYPN={no:'NO',nc:'NF',tno:'NO temporisé',tnc:'NF temporisé'};
+function typesFor(r){
+  const d=C.dev[r]||{};
+  if(d.t==='su')return ['nc'];
+  if(d.t==='kt'||d.tempo)return ['no','nc','tno','tnc'];
+  return ['no','nc'];
+}
+const elLabel=el=>{const d=C.dev[el.ref];if(d&&d.t==='th')return `${el.ref} ${el.t==='nc'?'NF 95-96':'NO 97-98'}`;return `${el.ref} ${el.t==='no'?'NO':'NF'}${el.tm?' tempo':''}`};
+function wsRender(){
+  const ex=curEx(),Rs=rungs();
+  $('#wsEx').innerHTML=EXOS.map(x=>`<option value="${x.id}" ${x.id===ex.id?'selected':''}>${x.lvl?'Niveau '+x.lvl+' · ':''}${x.title}${WS.done.includes(x.id)?' ✓':''}</option>`).join('');
+  $('#wsTpl').innerHTML=Object.entries(TPL).map(([k,t])=>`<option value="${k}" ${k===wsTplId()?'selected':''}>${t.name}</option>`).join('');
+  $('#wsTpl').disabled=!!ex.tpl;
+  $('#wsTitle').innerHTML=(ex.lvl?`<span class="lvl">Niveau ${ex.lvl}</span>`:'')+ex.title;
+  $('#wsGoal').textContent=ex.goal;
+  $('#wsCheck').hidden=$('#wsSol').hidden=!ex.tests.length;
+  if(!$('#wsRes').dataset.ex||$('#wsRes').dataset.ex!==ex.id){$('#wsRes').dataset.ex=ex.id;$('#wsRes').innerHTML=ex.tests.map(t=>`<li>${t.n}</li>`).join('')||'<li>Pas de vérification en mode libre.</li>';$('#wsHintTxt').textContent=''}
+  $('#wsUndo').disabled=!wsHist.length;
+  const devs=Object.entries(C.dev).filter(([r,d])=>['pb','su','km','kt','th'].includes(d.t));
+  const loads=Object.entries(C.dev).filter(([r,d])=>d.t==='km'||d.t==='kt'||d.t==='lamp');
+  $('#wsRungs').innerHTML=Rs.map((r,i)=>{
+    const from=`<select class="rFrom" data-r="${i}" aria-label="Départ de la branche ${i+1}"><option value="">part du rail (après Q3 et Q1)</option>${Rs.slice(0,i).map((p,j)=>p.slots.map((sl,k)=>`<option value="${j}:${k+1}" ${r.from&&r.from.r===j&&r.from.k===k+1?'selected':''}>part de la branche ${j+1}, après ${sl.map(elLabel).join(' ∥ ')}</option>`).join('')).join('')}</select>`;
+    const slots=r.slots.map((sl,k)=>`<div class="slot${WS.par&&WS.par.r===i&&WS.par.k===k?' tgt':''}">${sl.map((el,j)=>`<div class="chip ${el.t}${C.dev[el.ref]?'':' bad'}">${elLabel(el)}<button data-a="del" data-r="${i}" data-k="${k}" data-j="${j}" aria-label="Retirer ${elLabel(el)}">×</button></div>`).join('')}<div class="sbtn"><button data-a="left" data-r="${i}" data-k="${k}" aria-label="Déplacer à gauche">◀</button><button data-a="par" data-r="${i}" data-k="${k}" title="Ajouter un contact en parallèle sur celui-ci">∥ +</button><button data-a="right" data-r="${i}" data-k="${k}" aria-label="Déplacer à droite">▶</button></div></div><span class="wire"></span>`).join('');
+    const pk=(WS.pick&&WS.pick[i])||{},typ=pk.typ||'no',par=WS.par&&WS.par.r===i;
+    const add=`<div class="add${par?' par':''}"><select class="pTyp" data-r="${i}" aria-label="Type de contact">${['no','nc','tno','tnc'].map(t=>`<option value="${t}" ${t===typ?'selected':''}>${TYPN[t]}</option>`).join('')}</select><select class="pDev" data-r="${i}" aria-label="Appareil à ajouter"><option value="">${par?'∥ choisir le contact en parallèle…':'+ Ajouter un contact…'}</option>${devs.map(([r2,d])=>`<option value="${r2}">${r2} · ${d.name}</option>`).join('')}</select>${par?`<button data-a="parx" data-r="${i}">Annuler</button>`:''}</div>`;
+    const load=`<select class="rLoad" data-r="${i}" aria-label="Charge de la branche ${i+1}"><option value="">— charge —</option>${loads.map(([r2,d])=>{const v=(d.t==='lamp'?'lamp:':'coil:')+r2;return `<option value="${v}" ${r.load&&(r.load.t+':'+r.load.ref)===v?'selected':''}>${d.t==='lamp'?'Voyant':'Bobine'} ${r2} · ${d.name}</option>`}).join('')}</select>`;
+    return `<div class="rung"><div class="rh"><b>Branche ${i+1}</b>${from}${Rs.length>1?`<button data-a="rdel" data-r="${i}">Supprimer</button>`:''}</div><div class="rbody"><span class="rail">L</span><span class="wire"></span>${slots}${add}<span class="wire"></span>${load}<span class="wire"></span><span class="rail n">0 V</span></div></div>`;
+  }).join('');
+}
+function wsEdit(fn){
+  wsHist.push(JSON.stringify(rungs()));if(wsHist.length>60)wsHist.shift();
+  fn(rungs());wsApply();
+}
+function wsApply(){
+  wsConfigure();
+  const keepOpts=st.opts;
+  (C.opts||[]).forEach(o=>{if(!(o.id in keepOpts))keepOpts[o.id]=o.def});
+  buildNets();buildPanel();wsSave();wsRender();lastSig='';step();render();
+}
+function wsMake(dev,v){const d=C.dev[dev]||{};if(d.t==='su')v='nc';const tm=v[0]==='t'&&isTimerDev(C.dev,dev);return E(v.endsWith('nc')?'nc':'no',dev,tm)}
+$('#wsRungs').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const i=+b.dataset.r,k=+b.dataset.k,j=+b.dataset.j,a=b.dataset.a;
+  if(a==='par'){WS.par={r:i,k};wsRender();const s2=$(`.pDev[data-r="${i}"]`);if(s2)s2.focus();return}
+  if(a==='parx'){WS.par=null;wsRender();return}
+  else if(a==='del')wsEdit(Rs=>{Rs[i].slots[k].splice(j,1);if(!Rs[i].slots[k].length){Rs[i].slots.splice(k,1);Rs.forEach(x=>{if(x.from&&x.from.r===i&&x.from.k>k)x.from.k--})}});
+  else if(a==='left'&&k>0)wsEdit(Rs=>{const s=Rs[i].slots;[s[k-1],s[k]]=[s[k],s[k-1]]});
+  else if(a==='right'&&k<rungs()[i].slots.length-1)wsEdit(Rs=>{const s=Rs[i].slots;[s[k+1],s[k]]=[s[k],s[k+1]]});
+  else if(a==='rdel')wsEdit(Rs=>{Rs.splice(i,1);Rs.forEach(x=>{if(x.from){if(x.from.r===i)x.from=null;else if(x.from.r>i)x.from.r--}})});
+});
+$('#wsRungs').addEventListener('change',e=>{
+  const s=e.target,i=+s.dataset.r;
+  if(s.classList.contains('pTyp')){WS.pick=WS.pick||{};WS.pick[i]={typ:s.value};return}
+  if(s.classList.contains('pDev')){if(!s.value)return;const el=wsMake(s.value,$(`.pTyp[data-r="${i}"]`).value),pr=WS.par&&WS.par.r===i?WS.par.k:null;WS.par=null;
+    wsEdit(Rs=>{if(pr!=null&&Rs[i].slots[pr])Rs[i].slots[pr].push(el);else Rs[i].slots.push([el])});return}
+  if(s.classList.contains('rLoad'))wsEdit(Rs=>{Rs[i].load=s.value?{t:s.value.split(':')[0],ref:s.value.split(':')[1]}:null});
+  if(s.classList.contains('rFrom'))wsEdit(Rs=>{Rs[i].from=s.value?{r:+s.value.split(':')[0],k:+s.value.split(':')[1]}:null});
+});
+$('#wsAdd').onclick=()=>wsEdit(Rs=>Rs.push(R([],null)));
+$('#wsUndo').onclick=()=>{if(!wsHist.length)return;WS.saves[curEx().id]=JSON.parse(wsHist.pop());wsApply()};
+$('#wsClear').onclick=()=>wsEdit(Rs=>{const ex=curEx();Rs.splice(0,Rs.length,...(ex.start||(()=>[R([],null)]))())});
+$('#wsEx').onchange=e=>{WS.ex=e.target.value;wsHist=[];wsSave();load('atelier',true)};
+$('#wsTpl').onchange=e=>{WS.tplLibre=e.target.value;wsSave();load('atelier',true)};
+$('#wsHint').onclick=()=>{$('#wsHintTxt').textContent='Indice : '+curEx().hint};
+$('#wsSol').onclick=()=>{const ex=curEx();if(!ex.sol)return;wsEdit(Rs=>Rs.splice(0,Rs.length,...ex.sol()));$('#wsHintTxt').textContent="Solution chargée. « Annuler » revient à votre schéma."};
+function runTests(ex){
+  const keep=st,res=[];QUIET=true;
+  for(const t of ex.tests){
+    st=fresh();st.opts={...keep.opts,...(ex.opts||{})};VT=0;
+    let ok=true,msg='';
+    const adv=()=>{step();if(st.shortHit&&ok){ok=false;msg='Court-circuit : deux contacteurs se sont fermés ensemble'}
+      (ex.never||[]).forEach(([a,b])=>{if(ok&&st.on[a]&&st.on[b]){ok=false;msg=`${a} et ${b} enclenchés ensemble`}})};
+    adv();
+    for(const [op,a] of t.s){
+      if(!ok)break;
+      if(op==='press'){st.pressed[a]=true;adv()}
+      else if(op==='release'){st.pressed[a]=false;adv()}
+      else if(op==='pulse'){st.pressed[a]=true;adv();VT+=200;adv();st.pressed[a]=false;adv()}
+      else if(op==='wait'){for(let x=0;x<a;x+=100){VT+=100;adv()}}
+      else if(op==='trip'){st.tripped[a]=true;adv()}
+      else if(op==='latch'){st.latched[a]=true;adv()}
+      else if(op==='unlatch'){st.latched[a]=false;adv()}
+      else if(op==='exp'){for(const [k,v] of Object.entries(a)){const lamp=k[0]==='H',got=lamp?!!st.lit[k]:!!st.on[k];if(got!==v){ok=false;msg=`${k} devrait être ${v?(lamp?'allumé':'enclenché'):(lamp?'éteint':'au repos')}`;break}}}
+    }
+    res.push({n:t.n,ok,msg});
+  }
+  st=keep;VT=null;QUIET=false;lastSig='';step();render();
+  return res;
+}
+$('#wsCheck').onclick=()=>{
+  const ex=curEx(),res=runTests(ex),all=res.every(r=>r.ok);
+  $('#wsRes').innerHTML=res.map(r=>`<li class="${r.ok?'ok':'ko'}">${r.n}${r.ok?'':`<small>${r.msg}</small>`}</li>`).join('');
+  if(all){if(!WS.done.includes(ex.id))WS.done.push(ex.id);wsSave();const nx=EXOS[EXOS.indexOf(ex)+1];setMsg(`Bravo, tous les critères sont respectés !${nx?' Exercice suivant : '+nx.title+'.':''}`,true);wsRender()}
+  else setMsg(`${res.filter(r=>r.ok).length} critère(s) sur ${res.length} respecté(s). Corrigez le schéma puis vérifiez à nouveau.`);
+};
+
+/* ---------- boucle temps réel ---------- */
+let last=performance.now();
+function tick(now){
+  const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(!$('#main').hidden){
+  step();
+  const M=st.mot,ev=st.mev;
+  let target=0,tau=1.8;
+  if(ev.run){target=ev.dir*(ev.mode==='Y'?.86:1)*(st.over?.93:1);tau=ev.mode==='Y'?1.1:.8}
+  else if(ev.mono){target=Math.abs(M.spd)>.35?Math.sign(M.spd)*.8:0;tau=1.2}
+  M.spd+=(target-M.spd)*Math.min(1,dt/tau);
+  if(Math.abs(M.spd)<.002&&!target)M.spd=0;
+  let I=0;
+  if(ev.run){const sl=Math.min(1,Math.abs(target-M.spd)/.86);I=(st.over?1.6:.85)+5.6*sl;if(ev.mode==='Y')I/=3}
+  else if(ev.mono)I=Math.abs(M.spd)>.35?1.9:4.6;
+  M.I=I*IN;
+  const th=C.therm;
+  if(th){
+    const r=ev.run?(st.over?1.6:.9)*(ev.mode==='Y'?.4:1):ev.mono?1.9:0;
+    st.heat=r>1.1?st.heat+(r-1.1)*30*dt:Math.max(0,st.heat-5*dt);
+    if(st.heat>=100&&!st.tripped[th]){st.tripped[th]=true;if(th==='Q1'){st.on.Q1=false;log('Q1 déclenche : surcharge (protection thermique)',1)}else log('F1 déclenche : surcharge thermique (95-96 ouvert, 97-98 fermé)',1);step()}
+    st.heat=Math.min(st.heat,100);
+    $('#heat').style.width=st.heat+'%';
+    $('#heatTxt').textContent=st.heat<5?'Bilame froid':`Échauffement ${Math.round(st.heat)} %`;
+  }
+  sampAcc+=dt;if(sampAcc>=.1){sampAcc=0;samples.push(M.I);if(samples.length>100)samples.shift();chart()}
+  if(C.motor){
+    angle=(angle+M.spd*dt*1100)%360;
+    const jit=ev.mono&&Math.abs(M.spd)<.35?Math.sin(now/18)*3:0;
+    $('#rotor').setAttribute('transform',`rotate(${angle+jit})`);
+    let s='Arrêt';
+    if(ev.run)s=(ev.dir>0?'Marche avant':'Marche arrière')+(C.motor==='m6'?(ev.mode==='Y'?' · étoile':' · triangle'):'');
+    else if(ev.mono)s='Monophasé : il ronfle';
+    else if(ev.open)s='Enroulements non couplés';
+    else if(Math.abs(M.spd)>.01)s='Ralentissement';
+    $('#stat').textContent=s;
+    $('#stat2').textContent=`${Math.round(Math.abs(M.spd)*1460)} tr/min · ${M.I.toFixed(1)} A`;
+  }
+  for(const r in C.dev){if(isTimer(r)){const b=document.getElementById('kt-'+r);if(b){const p=st.on[r]&&st.kt0[r]!=null?Math.min(1,(now-st.kt0[r])/(st.opts.delay*1000)):0;b.setAttribute('width',34*p)}}}
+  render();
+  }
+  requestAnimationFrame(tick);
+}
+function chart(){
+  const cv=$('#chart');if(cv.offsetParent===null)return;
+  const w=cv.clientWidth,h=cv.clientHeight,dpr=devicePixelRatio||1;
+  if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  const cs=getComputedStyle(cv),max=IN*7,Y=v=>h-6-(v/max)*(h-22);
+  g.font='12px Barlow,sans-serif';g.fillStyle=cs.color;
+  g.strokeStyle='#1c7ed6';g.setLineDash([4,4]);g.lineWidth=1;g.beginPath();g.moveTo(34,Y(IN));g.lineTo(w,Y(IN));g.stroke();g.setLineDash([]);
+  g.fillText('In '+IN+' A',2,Y(IN)+4);g.fillText(max+' A',2,14);
+  g.strokeStyle='#e8590c';g.lineWidth=2;g.beginPath();
+  samples.forEach((v,i)=>{const x=34+(w-36)*(i+100-samples.length)/99;i?g.lineTo(x,Y(v)):g.moveTo(x,Y(v))});g.stroke();
+}
+
+/* ---------- fiche composant au survol ---------- */
+const GRAD=`<defs><linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#f4f5f1"/><stop offset="1" stop-color="#bfc2bb"/></linearGradient>
+<radialGradient id="gs" cx=".35" cy=".3"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#8b8f93"/></radialGradient>
+<linearGradient id="gc" x1="0" x2="1"><stop offset="0" stop-color="#e9a066"/><stop offset="1" stop-color="#9b5221"/></linearGradient>
+<linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d93a6"/><stop offset=".5" stop-color="#5a7186"/><stop offset="1" stop-color="#34475a"/></linearGradient>
+<radialGradient id="gl" cx=".4" cy=".35"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>`;
+const screw=(x,y,r=7)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#gs)" stroke="#555"/><path d="M${x-r+2} ${y+3}l${2*r-4} -6" stroke="#444" stroke-width="2"/>`;
+const shadow=(cx,w)=>`<ellipse cx="${cx}" cy="162" rx="${w}" ry="6" fill="#0003"/>`;
+const T=(x,y,s,o='')=>`<text x="${x}" y="${y}" font-family="Barlow,sans-serif" font-size="10" fill="#333" text-anchor="middle" ${o}>${s}</text>`;
+const CAPC={green:'#2b8a3e',red:'#c92a2a',black:'#212529',white:'#f1f3f5'};
+const ILL={
+contacteur:o=>`${shadow(110,62)}<rect x="58" y="8" width="104" height="150" rx="10" fill="url(#gb)" stroke="#8e918b"/>
+<rect x="64" y="14" width="92" height="30" rx="4" fill="#34383d"/>${[84,110,136].map(x=>screw(x,29)).join('')}
+<rect x="64" y="122" width="92" height="30" rx="4" fill="#34383d"/>${[84,110,136].map(x=>screw(x,137)).join('')}
+<rect x="70" y="50" width="80" height="66" rx="5" fill="#f6f6f2" stroke="#a9aca6"/>
+<rect x="95" y="56" width="30" height="16" rx="2" fill="#222"/><rect x="99" y="${o.on?59:64}" width="22" height="8" fill="${o.on?'#e03131':'#777'}"/>
+${T(110,92,o.ref,'font-size="15" font-weight="700"')}${T(80,108,'A1')}${T(140,108,'A2')}
+${T(84,8,'1/L1')}${T(110,8,'3/L2')}${T(136,8,'5/L3')}
+<rect x="20" y="58" width="34" height="56" rx="4" fill="url(#gb)" stroke="#8e918b"/>${screw(30,70,5)}${screw(44,70,5)}${screw(30,102,5)}${screw(44,102,5)}${T(37,89,o.tempo?'tempo':'aux','font-size="9"')}
+${T(37,126,o.tempo?'bloc temporisé':'bloc aux.','font-size="9"')}`,
+bouton:o=>`${shadow(110,80)}<circle cx="66" cy="82" r="46" fill="url(#gs)" stroke="#6c7075"/><circle cx="66" cy="82" r="35" fill="${CAPC[o.col]||'#888'}"/>
+<ellipse cx="58" cy="68" rx="20" ry="11" fill="url(#gl)"/>${T(66,90,o.cap||'','font-size="22" font-weight="700" fill="'+(o.col==='white'?'#222':'#fff')+'"')}
+<rect x="134" y="26" width="64" height="18" rx="4" fill="url(#gs)" stroke="#777"/>
+<rect x="140" y="46" width="52" height="44" rx="3" fill="#f3f3ee" stroke="#999"/>${screw(149,58,5)}${screw(183,58,5)}${T(166,82,'NO 3-4','fill="#2b8a3e" font-weight="700"')}
+<rect x="140" y="94" width="52" height="44" rx="3" fill="#f3f3ee" stroke="#999"/>${screw(149,106,5)}${screw(183,106,5)}${T(166,130,'NF 1-2','fill="#c92a2a" font-weight="700"')}
+${T(66,148,'tête Ø 22 mm')}${T(166,152,'blocs contacts')}`,
+urgence:o=>`${shadow(110,62)}<circle cx="110" cy="84" r="64" fill="#f5c400" stroke="#b38f00"/>${T(110,34,"ARRÊT D'URGENCE",'font-size="9" font-weight="700"')}<circle cx="110" cy="90" r="40" fill="#c92a2a" stroke="#7a1414" stroke-width="3"/><ellipse cx="98" cy="76" rx="20" ry="11" fill="url(#gl)"/>${T(110,146,o.on?'enfoncé, verrouillé':'déverrouillé','font-size="9"')}`,
+voyant:o=>`${shadow(110,80)}<circle cx="66" cy="82" r="46" fill="url(#gs)" stroke="#6c7075"/>
+${o.on?`<circle cx="66" cy="82" r="44" fill="${o.col}" opacity=".35"/>`:''}<circle cx="66" cy="82" r="33" fill="${o.on?o.col:'#5b5f63'}" stroke="#0004" stroke-width="3"/>
+<ellipse cx="57" cy="68" rx="18" ry="10" fill="url(#gl)"/>
+<rect x="134" y="30" width="64" height="18" rx="4" fill="url(#gs)" stroke="#777"/><rect x="140" y="50" width="52" height="70" rx="3" fill="#f3f3ee" stroke="#999"/>
+${screw(150,64,5)}${screw(182,64,5)}${T(166,96,'LED 24 V')}${T(166,110,'X1 · X2')}${T(66,148,'cabochon Ø 22 mm')}${T(166,140,'bloc lumineux')}`,
+fusible:o=>`${shadow(110,70)}<rect x="40" y="16" width="64" height="136" rx="6" fill="url(#gb)" stroke="#8e918b"/>${screw(72,28)}${screw(72,140)}
+<rect x="47" y="44" width="50" height="84" rx="8" fill="#e9eae6" stroke="#9a9d97"/><rect x="60" y="56" width="24" height="10" rx="2" fill="#333"/>${T(72,104,'porte-')}${T(72,116,'fusible')}
+<rect x="146" y="28" width="30" height="20" fill="url(#gs)" stroke="#777"/><rect x="146" y="120" width="30" height="20" fill="url(#gs)" stroke="#777"/>
+<rect x="148" y="48" width="26" height="72" fill="#f8f8f5" stroke="#aaa"/>${T(161,80,'aM','font-weight="700"')}${T(161,94,'10×38')}${T(161,158,'cartouche')}`,
+sectionneur:o=>`${shadow(110,90)}${[0,1,2].map(i=>{const x=24+i*44;return `<rect x="${x}" y="14" width="42" height="138" rx="5" fill="url(#gb)" stroke="#8e918b"/>${screw(x+21,26,6)}${screw(x+21,140,6)}<rect x="${x+5}" y="42" width="32" height="84" rx="6" fill="#e2e3df" stroke="#9a9d97"/><rect x="${x+13}" y="52" width="16" height="8" fill="${o.on?'#2b8a3e':'#c92a2a'}"/>${T(x+21,100,'L'+(i+1))}`}).join('')}
+<rect x="160" y="14" width="22" height="138" rx="4" fill="url(#gb)" stroke="#8e918b"/>${T(171,88,'13-14','font-size="8" transform="rotate(-90 171 86)"')}
+${T(98,8,'sectionneur porte-fusibles tripolaire','font-size="9"')}`,
+disjoncteur:o=>`${shadow(110,56)}${[0,1].map(i=>{const x=66+i*44;return `<rect x="${x}" y="14" width="42" height="140" rx="5" fill="#f4f4f1" stroke="#9a9d97"/>${screw(x+21,26,6)}${screw(x+21,142,6)}<rect x="${x+9}" y="54" width="24" height="46" rx="4" fill="#d9dbd6" stroke="#999"/><rect x="${x+12}" y="${o.on?57:79}" width="18" height="18" rx="3" fill="#2b2f33"/>`}).join('')}${T(110,118,o.on?'I – fermé':'O – ouvert','font-weight="700"')}${T(110,132,'courbe C','font-size="9"')}`,
+disjmoteur:o=>`${shadow(110,56)}<rect x="62" y="10" width="96" height="148" rx="8" fill="url(#gb)" stroke="#8e918b"/>${[82,110,138].map(x=>screw(x,24,6)+screw(x,144,6)).join('')}
+<circle cx="110" cy="70" r="24" fill="#3a3f45"/><rect x="104" y="48" width="12" height="44" rx="5" fill="#111" transform="rotate(${o.on?0:-90} 110 70)"/>${T(80,62,'O','font-weight="700"')}${T(110,40,'I','font-weight="700"')}
+<circle cx="110" cy="114" r="12" fill="#fff" stroke="#888"/><path d="M110 114l6-8" stroke="#c92a2a" stroke-width="2"/>${T(110,134,'réglage Ir','font-size="9"')}${T(110,8,'1/L1 3/L2 5/L3','font-size="8"')}`,
+thermique:o=>`${shadow(110,62)}${[84,110,136].map(x=>`<rect x="${x-6}" y="6" width="12" height="44" fill="url(#gc)" stroke="#7a3f18"/>`).join('')}
+<rect x="58" y="40" width="104" height="116" rx="8" fill="url(#gb)" stroke="#8e918b"/>
+<circle cx="88" cy="86" r="17" fill="#fff" stroke="#888"/>${[-60,-30,0,30,60].map(a=>`<path d="M88 72v-3" stroke="#555" transform="rotate(${a} 88 86)"/>`).join('')}<path d="M88 86l8-10" stroke="#c92a2a" stroke-width="2.5"/>${T(88,116,'réglage Ir')}
+<circle cx="134" cy="76" r="10" fill="#1c7ed6" stroke="#0b4f8a"/>${T(134,96,'réarm.','font-size="9"')}<circle cx="134" cy="112" r="7" fill="#e03131"/>${T(112,108,'test','font-size="9"')}
+${o.on?`<rect x="70" y="56" width="10" height="8" fill="#ff922b"/>`:''}${[72,94,116,138].map((x,i)=>screw(x,144,5)+T(x,136,[95,96,97,98][i],'font-size="8"')).join('')}`,
+tempo:o=>`${shadow(110,50)}<rect x="72" y="10" width="76" height="148" rx="6" fill="url(#gb)" stroke="#8e918b"/>
+${[88,110,132].map(x=>screw(x,24,6)).join('')}${[88,110,132].map(x=>screw(x,144,6)).join('')}
+<circle cx="94" cy="50" r="5" fill="${o.on?'#40c057':'#3b5f44'}"/>${T(116,53,'U','font-size="9"')}
+<circle cx="110" cy="88" r="24" fill="#f6f6f2" stroke="#888"/>${[-120,-80,-40,0,40,80,120].map(a=>`<path d="M110 66v-4" stroke="#555" transform="rotate(${a} 110 88)"/>`).join('')}
+<circle cx="110" cy="88" r="13" fill="#3a3f45"/><path d="M110 88v-12" stroke="#fff" stroke-width="3" transform="rotate(${o.p?(-120+240*o.p):30} 110 88)"/>
+${T(110,124,'0,1 s – 10 s')}${T(110,8,'A1 55 56 67 68','font-size="8"')}`,
+transfo:o=>`${shadow(110,74)}<rect x="34" y="138" width="152" height="14" rx="3" fill="#8b9096"/>
+<rect x="46" y="44" width="128" height="96" fill="#4a5056" stroke="#2f3439"/>${[54,62,70,78,86,94,102,110,118,126,134].map(y=>`<path d="M46 ${y}H174" stroke="#3a3f44"/>`).join('')}
+<rect x="72" y="36" width="76" height="110" rx="10" fill="#2b2f33" stroke="#15181b"/><rect x="80" y="58" width="60" height="30" rx="3" fill="#dfe3e6"/>${T(110,71,'400 V','font-weight="700"')}${T(110,83,'24 V')}
+<rect x="40" y="14" width="140" height="20" rx="3" fill="#f3f3ee" stroke="#999"/>${[58,84,136,162].map((x,i)=>screw(x,24,6)+T(x,46,['0','400','0','24'][i],'font-size="9" fill="#fff"')).join('')}
+${T(70,10,'primaire','font-size="9"')}${T(150,10,'secondaire','font-size="9"')}`,
+moteur:o=>`${shadow(108,82)}<path d="M52 126l-8 18h30l-6-18zM140 126l-6 18h30l-8-18z" fill="#3e4f60"/>
+<rect x="22" y="80" width="26" height="12" rx="2" fill="url(#gs)" stroke="#666"/><rect x="28" y="78" width="10" height="3" fill="#777"/>
+<rect x="44" y="48" width="122" height="82" rx="12" fill="url(#gm)" stroke="#2c3d4e"/>${[58,66,74,82,90,98,106,114,122].map(y=>`<path d="M52 ${y}H158" stroke="#2c3d4e" stroke-opacity=".55"/>`).join('')}
+<rect x="164" y="54" width="28" height="70" rx="9" fill="#4d6276" stroke="#2c3d4e"/>${[64,72,80,88,96,104,112].map(y=>`<path d="M170 ${y}h16" stroke="#22303d"/>`).join('')}
+<rect x="80" y="26" width="48" height="24" rx="3" fill="#5a7186" stroke="#2c3d4e"/><rect x="86" y="20" width="36" height="8" rx="2" fill="#6f8699"/>
+<rect x="60" y="100" width="34" height="18" rx="2" fill="#dfe3e6"/>${T(77,112,'400 V Δ','font-size="8"')}${T(104,16,'boîte à bornes','font-size="9"')}`
+};
+const KIND={contacteur:'Contacteur',relais:'Contacteur auxiliaire',bouton:'Bouton-poussoir',urgence:"Bouton d'arrêt d'urgence",voyant:'Voyant lumineux',fusible:'Fusible',sectionneur:'Sectionneur porte-fusibles',disjoncteur:'Disjoncteur magnétothermique',disjmoteur:'Disjoncteur moteur magnétothermique',thermique:'Relais thermique',tempo:'Relais temporisé',moteur:'Moteur asynchrone triphasé',transfo:'Transformateur 400 V / 24 V'};
+function kindOf(e){
+  const d=devOf(e);
+  if(e.t==='m3'||e.t==='wind')return 'moteur';
+  if(e.t==='fuse')return 'fusible';
+  if(e.t==='t1')return 'transfo';
+  return {pb:'bouton',su:'urgence',lamp:'voyant',th:'thermique',kt:'tempo',sw:'sectionneur',cb:'disjoncteur',dm:'disjmoteur'}[d.t]||(d.t==='km'?(e.ref.startsWith('KA')?'relais':'contacteur'):null);
+}
+function roleOf(e){
+  const d=devOf(e),ab=e.a?` ${e.a}-${e.b}`:'';
+  switch(e.t){
+    case 'no':
+      if(d.t==='pb')return `Contact à fermeture (NO)${ab} : il se ferme tant qu'on appuie sur le bouton.`;
+      if(d.t==='th')return `Contact NO${ab} du relais thermique : il se ferme au déclenchement et allume le voyant défaut.`;
+      if(d.t==='sw'||d.t==='dm')return `Contact de précoupure${ab} de Q1 : il coupe le circuit de commande en cas d'ouverture de Q1.`;
+      if(e.tm)return `Contact temporisé à fermeture${ab} : il se ferme à la fin de la temporisation.`;
+      return `Contact auxiliaire à fermeture${ab} : il se ferme quand la bobine ${e.ref} est alimentée.`;
+    case 'nc':
+      if(d.t==='pb')return `Contact à ouverture (NF)${ab} : il s'ouvre quand on appuie. C'est le contact utilisé pour l'arrêt.`;
+      if(d.t==='su')return `Contact NF${ab} de l'arrêt d'urgence : il s'ouvre et reste ouvert (accrochage) jusqu'au déverrouillage.`;
+      if(d.t==='th')return `Contact NF${ab} du relais thermique : il s'ouvre en cas de surcharge et coupe le circuit de commande.`;
+      if(e.tm)return `Contact temporisé à ouverture${ab} : il s'ouvre à la fin de la temporisation.`;
+      return `Contact auxiliaire à ouverture${ab} : il s'ouvre quand la bobine ${e.ref} est alimentée (verrouillage électrique).`;
+    case 'cb':return e.ref==='Q2'?'Disjoncteur du primaire de T1 : il protège le transformateur contre les surcharges et les courts-circuits.':'Disjoncteur Q3 : il protège le circuit de commande 24 V contre les surcharges et les courts-circuits.';
+    case 'dmp':return 'Pôle du disjoncteur moteur Q1 : protection thermique (surcharges) et magnétique (courts-circuits). Il remplace le sectionneur et le relais thermique.';
+    case 'coil':return isTimer(e.ref)?`Bobine A1-A2 de ${e.ref} : ses contacts temporisés basculent après le délai réglé (${st.opts.delay} s).`:`Bobine A1-A2 : alimentée, elle actionne tous les contacts de puissance et de commande liés à ${e.ref}.`;
+    case 'lamp':return `Voyant${ab} : il signale une mise sous tension, une marche ou un défaut.`;
+    case 'fuse':return 'Fusible aM (accompagnement moteur) du sectionneur Q1 : il protège contre les courts-circuits et supporte la pointe de démarrage.';
+    case 'swf':return "Pôle du sectionneur porte-fusibles Q1 avec sa cartouche fusible aM : il isole le circuit (coupure visible, à manœuvrer à vide) et protège contre les courts-circuits. Le fusible aM supporte la pointe de démarrage du moteur.";
+    case 'sw':return "Pôle du sectionneur porte-fusibles : il isole le circuit de son alimentation (coupure visible) et porte les fusibles.";
+    case 'pno':return `Contact de puissance de ${e.ref} : il établit ou interrompt l'alimentation du moteur.`;
+    case 'th':return 'Bilame du relais thermique, un par phase : il protège le moteur contre les surcharges (surintensité faible et longue).';
+    case 'wind':return "Enroulement du moteur. KM1 relie U2, V2, W2 (étoile) ; KM3 relie U1–W2, V1–U2, W1–V2 (triangle).";
+    case 't1':return "Transformateur T1 400 V / 24 V : il abaisse la tension et isole le circuit de commande du réseau. Q2 protège son primaire, Q3 son secondaire ; le 0 V est relié à la terre.";
+    case 'm3':return 'Moteur asynchrone triphasé, bornes U1, V1, W1 : il transforme l\'énergie électrique en énergie mécanique.';
+    case 'gap':return 'Charge à choisir au bout de la branche (bobine ou voyant).';
+  }
+  return '';
+}
+function stateOf(e){
+  if(e.t==='swf')return 'Position actuelle : '+(act(e)?'fermé':'ouvert')+(st.blown.has(e.uid)?' · fusible fondu':' · fusible en bon état');
+  if(['no','nc','sw','pno','cb','dmp'].includes(e.t)){const a=act(e);return 'Position actuelle : '+((e.t==='nc'?!a:a)?'fermé':'ouvert')}
+  if(e.t==='coil')return st.on[e.ref]?'Enclenché':'Au repos';
+  if(e.t==='lamp')return st.lit[e.ref]?'Allumé':'Éteint';
+  if(e.t==='m3'||e.t==='wind')return $('#stat').textContent;
+  return '';
+}
+const photoOk={};
+function photo(k){
+  if(k in photoOk)return photoOk[k];
+  photoOk[k]=null;const im=new Image();im.onload=()=>photoOk[k]=im.src;im.onerror=()=>photoOk[k]=false;im.src=`photos/${k}.jpg`;
+  return null;
+}
+const illOf=(k,o)=>`<svg viewBox="0 0 220 170" aria-hidden="true">${GRAD}${ILL[k==='relais'?'contacteur':k](o)}</svg>`;
+let tipUid=null,tipTimer=0;
+function showTip(uid,x,y){
+  const el=allEls().find(q=>q.uid===uid);
+  const k=el&&kindOf(el);
+  if(!k){hideTip();return}
+  const d=devOf(el),tip=$('#tip');
+  if(tipUid!==uid){
+    tipUid=uid;
+    const ph=photo(k==='relais'?'contacteur':k);
+    const p=isTimer(el.ref)&&st.on[el.ref]&&st.kt0[el.ref]!=null?Math.min(1,(performance.now()-st.kt0[el.ref])/(st.opts.delay*1000)):0;
+    const o={ref:el.ref,col:d.col,cap:d.cap,tempo:d.tempo,on:d.t==='lamp'?st.lit[el.ref]:d.t==='th'?st.tripped[el.ref]:d.t==='su'?st.latched[el.ref]:st.on[el.ref],p};
+    $('#tipIll').innerHTML=ph?`<img src="${ph}" alt="">`:illOf(k,o);
+    $('#tipK').textContent=KIND[k];
+    $('#tipT').textContent=`${el.ref}${d.name?' · '+d.name:''}`;
+    $('#tipR').textContent=roleOf(el);
+    $('#tipS').textContent=stateOf(el);
+    tip.hidden=false;
+  }
+  const w=tip.offsetWidth,h=tip.offsetHeight;
+  let tx=x+18,ty=y+18;
+  if(tx+w>innerWidth-8)tx=x-w-18;
+  if(ty+h>innerHeight-8)ty=Math.max(8,y-h-18);
+  tip.style.transform=`translate(${Math.max(8,tx)}px,${ty}px)`;
+}
+function hideTip(){tipUid=null;$('#tip').hidden=true}
+
+/* ---------- quiz ---------- */
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const COMPF=[['sectionneur','Sectionneur porte-fusibles','Q',"isoler le circuit de son alimentation et le protéger contre les courts-circuits"],['disjoncteur','Disjoncteur magnétothermique','Q',"protéger les circuits contre les courts-circuits et les surcharges"],['disjmoteur','Disjoncteur moteur magnétothermique','Q',"protéger l'installation et le moteur contre les courts-circuits et les surcharges"],['fusible','Fusible','F',"protéger contre les courts-circuits et les surintensités"],['contacteur','Contacteur','KM',"alimenter ou interrompre l'alimentation du moteur"],['thermique','Relais thermique','F',"protéger le moteur contre les surcharges (surintensité faible et longue)"],['moteur','Moteur asynchrone triphasé','M',"transformer l'énergie électrique en énergie mécanique"],['transfo','Transformateur','T',"abaisser une tension de 400 V ou 230 V en 48 V ou 24 V"],['bouton','Bouton-poussoir','S',"arrêter (NF) ou mettre en marche (NO)"],['urgence',"Bouton d'arrêt d'urgence",'SU',"arrêter en urgence le fonctionnement d'une machine"],['voyant','Voyant','H',"signaler des mises sous tension, des défauts…"],['tempo','Relais temporisé','KA',"faire basculer des contacts après un délai réglé"]];
+const qComp=()=>sh(COMPF).slice(0,8).flatMap(([k,n,rep,f],i)=>{
+  const o={ref:rep==='KM'?'KM1':'',col:'red',cap:'O',on:true,p:.5};
+  const others=sh(COMPF.filter(x=>x[1]!==n)).slice(0,3).map(x=>x[1]);
+  return i%2?[{img:illOf(k,o),q:'Quel est ce composant ?',opts:sh([n,...others]),a:n,why:`${n} (repère ${rep}) : il permet de ${f}.`}]
+   :[{img:illOf(k,o),q:`Quelle est la fonction de ce composant (${n}) ?`,opts:sh([f,...sh(COMPF.filter(x=>x[3]!==f)).slice(0,3).map(x=>x[3])]).map(s=>s[0].toUpperCase()+s.slice(1)),a:f[0].toUpperCase()+f.slice(1),why:`Repère ${rep}. Fiche 12 : composants électriques.`}];
+});
+const REP=[["Les bornes d'une bobine de contacteur sont repérées…",'A1-A2',['A1-A2','X1-X2','13-14','95-96'],"A1-A2 pour une bobine ; X1-X2 pour un voyant."],["Le contact à fermeture d'un bouton-poussoir est repéré…",'3-4',['3-4','1-2','95-96','A1-A2'],"Chiffre des unités : 1-2 = ouverture, 3-4 = fermeture."],["Le contact à ouverture d'un bouton d'arrêt est repéré…",'1-2',['1-2','3-4','13-14','67-68'],"1-2 = contact à ouverture (NF)."],["Le contact d'auto-maintien d'un contacteur est le plus souvent…",'13-14',['13-14','21-22','95-96','55-56'],"13-14 : contact auxiliaire à fermeture (NO)."],["Le contact NF du relais thermique qui coupe la commande est…",'95-96',['95-96','97-98','13-14','1-2'],"95-96 s'ouvre au déclenchement, 97-98 se ferme (signalisation)."],["Le contact de précoupure du sectionneur Q1 est repéré…",'13-14',['13-14','95-96','A1-A2','5-6'],"Q1 13-14 coupe la commande en cas d'ouverture du sectionneur."],["Les contacts de puissance d'un contacteur sont repérés…",'1-2, 3-4, 5-6',['1-2, 3-4, 5-6','13-14, 21-22','A1-A2','95-96, 97-98'],"Pôles de puissance : 1/L1-2/T1, 3/L2-4/T2, 5/L3-6/T3."],["Un contact temporisé à ouverture est repéré…",'55-56',['55-56','67-68','13-14','95-96'],"55-56 : NF temporisé ; 67-68 : NO temporisé."],["Le repère d'un contacteur auxiliaire est…",'KA',['KA','KM','Q','H'],"KA : il rajoute des contacts uniquement dans le circuit de commande."],["Le repère d'un voyant est…",'H',['H','S','T','F'],"H pour les voyants, S pour les boutons."]].map(([q,a,o,why])=>({q,a,opts:sh(o),why}));
+const PLQ=['127/230 V','230/400 V','400/660 V'],RES=['127/230 V (230 TRI)','230/400 V (400 TRI)','400/660 V (660 TRI)'];
+const CPL=[['Étoile (Y)','Triangle (Δ)','Impossible : sous-tension'],['Impossible : surtension','Étoile (Y)','Triangle (Δ)'],['Impossible : surtension','Impossible : surtension','Étoile (Y)']];
+const qCoupl=()=>[...sh([0,1,2].flatMap(r=>[0,1,2].map(p=>({q:`Moteur ${PLQ[p]} sur un réseau ${RES[r]} : quel couplage ?`,a:CPL[r][p],opts:['Étoile (Y)','Triangle (Δ)','Impossible : surtension','Impossible : sous-tension'],why:"La 1re tension de la plaque est celle que supporte un enroulement. Triangle si elle est égale à la tension entre phases du réseau ; étoile si elle est égale à la tension simple ; sinon le couplage est impossible."})))).slice(0,6),
+ {q:'Dans un réseau 400 V, la tension entre deux fils de phase est…',a:'400 V (tension composée U)',opts:sh(['400 V (tension composée U)','230 V (tension simple V)','0 V','690 V']),why:'Tension composée U = 400 V entre phases ; tension simple V = 230 V entre phase et neutre.'},
+ {q:'Dans un réseau 400 V, la tension entre le neutre et une phase est…',a:'230 V (tension simple V)',opts:sh(['230 V (tension simple V)','400 V (tension composée U)','0 V','127 V']),why:'V = U / √3 = 400 / 1,73 ≈ 230 V.'},
+ {q:'La tension entre le fil de terre et le fil de neutre est…',a:'Nulle (0 V)',opts:sh(['Nulle (0 V)','230 V','400 V','24 V']),why:'Terre et neutre sont au même potentiel (fiche 13).'},
+ {q:'En couplage triangle sur un réseau 400 V, chaque enroulement reçoit…',a:'400 V',opts:sh(['400 V','230 V','690 V','133 V']),why:'En triangle, chaque enroulement reçoit directement la tension composée.'}];
+const qDem=()=>sh([
+ {q:"En démarrage direct, la pointe de courant atteint environ…",a:'6 × In',opts:sh(['6 × In','2 × In','In','20 × In']),why:'Imax ≈ 6 × In (fiche 15, fig. 1).'},
+ {q:"En démarrage étoile-triangle, le couple de démarrage est…",a:'Divisé par 3',opts:sh(['Divisé par 3','Multiplié par 3','Divisé par 2','Inchangé']),why:'Courant et couple sont divisés par 3 pendant la phase étoile.'},
+ {q:"Dans le schéma de la fiche 15, quel contacteur relie U2, V2 et W2 ?",a:'KM1 (étoile)',opts:sh(['KM1 (étoile)','KM2 (ligne)','KM3 (triangle)','Q1']),why:'KM1 réalise le point étoile ; KM3 relie U1–W2, V1–U2, W1–V2.'},
+ {q:"Le démarrage étoile-triangle convient à un moteur…",a:'400/660 V sur un réseau 400 V',opts:sh(['400/660 V sur un réseau 400 V','230/400 V sur un réseau 400 V','127/230 V sur un réseau 400 V','Quel que soit le moteur']),why:"Le moteur doit être couplé normalement en triangle sur ce réseau."},
+ {q:"Pour inverser le sens de rotation d'un moteur asynchrone, on…",a:'Permute deux phases',opts:sh(['Permute deux phases','Permute les trois phases','Inverse la polarité du neutre','Change le couplage']),why:'Le 2e contacteur KM2 permute deux phases (L1 et L3).'},
+ {q:"Le verrouillage électrique entre KM1 et KM2 est réalisé par…",a:'Leurs contacts NF 21-22 croisés',opts:sh(['Leurs contacts NF 21-22 croisés','Leurs contacts 13-14 en parallèle','Le relais thermique','Le transformateur']),why:"Le NF de chaque contacteur est placé dans le circuit de la bobine de l'autre."},
+ {q:"Quel est le rôle du contact KM1 13-14 placé en parallèle sur S2 ?",a:"L'auto-maintien",opts:sh(["L'auto-maintien","Le verrouillage électrique","La signalisation","La précoupure"]),why:'Il maintient la bobine alimentée au relâchement du bouton.'},
+ {q:"Quel composant isole les circuits de puissance et de commande ?",a:'Le transformateur T1',opts:sh(['Le transformateur T1','Le contacteur KM1','Le relais thermique F1','Le bouton S1']),why:'T1 abaisse la tension (24 V) et isole les deux circuits.'},
+ {q:"Le disjoncteur moteur magnétothermique Q1 remplace…",a:'Le sectionneur et le relais thermique',opts:sh(['Le sectionneur et le relais thermique','Le contacteur','Le transformateur','Les boutons-poussoirs']),why:'Il assure la protection thermique et magnétique (fiche 14, § 2).'}]);
+const QTH=[['comp','Reconnaître les composants','Photo, nom, fonction et repère (fiche 12)',qComp],['rep','Repérage des bornes','A1-A2, 13-14, 95-96, 1-2, 3-4…',()=>sh(REP)],['coupl','Réseau et couplages','Étoile, triangle ou impossible (fiche 13)',qCoupl],['dem','Démarrages moteurs','Direct, deux sens, étoile-triangle (fiches 14 et 15)',qDem]];
+let QZ=null;
+function quizHome(){
+  $('#qThemes').innerHTML=QTH.map(([id,n,d])=>`<button data-q="${id}"><b>${n}</b>${d}</button>`).join('');
+  $('#qThemes').hidden=false;$('#qCard').hidden=true;
+}
+function quizStart(id){const t=QTH.find(x=>x[0]===id);QZ={id,qs:t[3](),i:0,score:0,name:t[1]};$('#qThemes').hidden=true;$('#qCard').hidden=false;quizShow()}
+function quizShow(){
+  const q=QZ.qs[QZ.i];
+  $('#qBar').style.width=(QZ.i/QZ.qs.length*100)+'%';
+  $('#qNum').textContent=`${QZ.name} · question ${QZ.i+1} sur ${QZ.qs.length} · score ${QZ.score}`;
+  $('#qImg').innerHTML=q.img||'';
+  $('#qQ').textContent=q.q;
+  $('#qOpts').innerHTML=q.opts.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('');
+  $('#qWhy').textContent='';$('#qNext').hidden=true;
+}
+$('#qThemes').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)quizStart(b.dataset.q)});
+$('#qOpts').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!$('#qNext').hidden)return;
+  const q=QZ.qs[QZ.i],ok=q.opts[+b.dataset.i]===q.a;
+  if(ok)QZ.score++;
+  $('#qOpts').querySelectorAll('button').forEach((x,i)=>{if(q.opts[i]===q.a)x.classList.add('ok');else if(x===b)x.classList.add('ko')});
+  $('#qWhy').textContent=(ok?'Exact. ':'Non. ')+q.why;
+  $('#qNext').hidden=false;$('#qNext').textContent=QZ.i+1<QZ.qs.length?'Question suivante':'Voir le résultat';$('#qNext').focus();
+});
+$('#qNext').onclick=()=>{
+  QZ.i++;
+  if(QZ.i<QZ.qs.length){quizShow();return}
+  $('#qBar').style.width='100%';$('#qImg').innerHTML='';$('#qOpts').innerHTML='';$('#qNext').hidden=true;
+  $('#qQ').textContent=`Résultat : ${QZ.score} / ${QZ.qs.length}`;
+  $('#qWhy').textContent=QZ.score===QZ.qs.length?'Parfait !':QZ.score>=QZ.qs.length*.7?'Bien. Recommencez pour viser le sans-faute.':'Relisez la fiche correspondante puis recommencez.';
+  $('#qNum').textContent=QZ.name;
+};
+$('#qQuit').onclick=quizHome;
+
+/* ---------- évènements ---------- */
+$('#tabs').innerHTML=[...CIRCUITS,QUIZTAB].map(c=>`<button data-id="${c.id}">${c.tab}</button>`).join('');
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){load(b.dataset.id);b.scrollIntoView({block:'nearest',inline:'nearest'})}});
+$('#ctl').addEventListener('pointerdown',e=>{
+  const b=e.target.closest('[data-pb]');
+  if(b&&mode==='ohm'){e.preventDefault();press(b.dataset.pb,!st.pressed[b.dataset.pb]);return}
+  if(b){e.preventDefault();ptr.add(b.dataset.pb);press(b.dataset.pb,true);return}
+  const u=e.target.closest('[data-su]');if(u){e.preventDefault();toggleSU(u.dataset.su);return}
+  if(e.target.closest('#q1'))toggleQ1();
+});
+$('#ctl').addEventListener('keydown',e=>{
+  if(e.key!==' '&&e.key!=='Enter')return;
+  const b=e.target.closest('[data-pb]');
+  if(b){e.preventDefault();if(!e.repeat)press(b.dataset.pb,true)}
+  const u=e.target.closest('[data-su]');if(u){e.preventDefault();if(!e.repeat)toggleSU(u.dataset.su)}
+  if(e.target.id==='q1'){e.preventDefault();toggleQ1()}
+});
+$('#ctl').addEventListener('keyup',e=>{const b=e.target.closest('[data-pb]');if(b&&(e.key===' '||e.key==='Enter'))press(b.dataset.pb,false)});
+const release=()=>{ptr.forEach(r=>press(r,false));ptr.clear()};
+addEventListener('pointerup',release);addEventListener('pointercancel',release);addEventListener('blur',release);
+$('#sheets').addEventListener('pointerdown',e=>{
+  const svg=e.target.closest('svg');if(!svg)return;
+  const w0=e.target.closest('[data-n]');
+  if(mode==='meter'||(mode==='ohm'&&w0)){
+    const w=w0;if(!w)return;
+    const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(w.closest('g.net').getScreenCTM().inverse());
+    const pr={net:w.dataset.net,n:w.dataset.n,x:p.x,y:p.y};
+    st.probes=st.probes.length===1?[st.probes[0],pr]:[pr];
+    if(st.probes.length===1){$('#mv').textContent='—';$('#mtxt').textContent='Pointe noire posée. Cliquez un second fil.'}else if(mode==='ohm')measureR();else measureV();
+    render();return;
+  }
+  const g=e.target.closest('[data-uid]');if(!g)return;
+  const uid=g.dataset.uid;
+  if(mode==='desig'){designate(uid);return}
+  const el=allEls().find(x=>x.uid===uid);if(!el)return;
+  const d=C.dev[el.ref];if(!d)return;
+  if(mode==='ohm'&&d.t==='pb'){e.preventDefault();press(el.ref,!st.pressed[el.ref]);return}
+  if(mode==='ohm'&&d.t==='km'&&(el.t==='coil'||el.t==='pno'||el.t==='no'||el.t==='nc')){toggleManual(el.ref);return}
+  if(d.t==='pb'){e.preventDefault();ptr.add(el.ref);press(el.ref,true)}
+  else if(d.t==='su')toggleSU(el.ref);
+  else if(d.t==='sw'||d.t==='dm')toggleQ1();
+  else if(d.t==='cb')toggleCB(el.ref);
+});
+$('#sheets').addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse')return;
+  const g=e.target.closest('[data-uid]');
+  if(g&&mode!=='meter'&&mode!=='ohm')showTip(g.dataset.uid,e.clientX,e.clientY);else hideTip();
+});
+$('#sheets').addEventListener('pointerleave',hideTip);
+$('#sheets').addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'||mode==='meter'||mode==='ohm')return;
+  const g=e.target.closest('[data-uid]');if(!g)return;
+  hideTip();showTip(g.dataset.uid,e.clientX,e.clientY);
+  clearTimeout(tipTimer);tipTimer=setTimeout(hideTip,3000);
+},true);
+addEventListener('scroll',hideTip,{passive:true});
+$('#bPot').onclick=()=>{showPot=!showPot;if(fault&&showPot)setMsg('Potentiels affichés : la panne devient visible, essayez sans !');syncTools();render()};
+$('#bOhm').onclick=()=>{if(mode==='ohm'){leaveOhm();render();return}mode='ohm';st.probes=[];st.ohm={};st.ohmDone=0;$('#mv').textContent='—';$('#mtxt').textContent=st.on.Q1?'Ouvrez d\'abord Q1 (consignation), puis cliquez un fil.':'Cliquez un fil : pointe noire (COM).';setMsg('Ohmmètre : contrôles de continuité hors tension. Ouvrez Q1, puis mesurez chaque élément entre ses deux bornes.');syncTools();render()};
+$('#bMeter').onclick=()=>{if(mode==='ohm')leaveOhm();mode=mode==='meter'?'':'meter';st.probes=[];$('#mv').textContent='—';$('#mtxt').textContent='Cliquez un fil : pointe noire (COM)';syncTools();render()};
+$('#bDesig').onclick=()=>{mode=mode==='desig'?'':'desig';if(mode)setMsg("Cliquez l'élément que vous pensez défectueux.");syncTools();render()};
+$('#bSol').onclick=()=>{if(!fault)return;setMsg(`Solution : ${nameOf(fault.e)} ${FDESC[fault.kind]}.`);log('Solution affichée : '+nameOf(fault.e));delete st.faults[fault.uid];fault=null;mode='';showPot=true;syncTools();lastSig='';step();render()};
+$('#bFault').onclick=newFault;
+$('#bFuse').onclick=()=>{st.blown.clear();st.on.Q2=true;st.on.Q3=true;log('Fusibles remplacés, disjoncteurs Q2 et Q3 réarmés');step();render()};
+$('#bReset').onclick=()=>load(C.id,true);
+$('#over').onchange=e=>{st.over=e.target.checked;log(st.over?'Surcharge mécanique appliquée au moteur':'Surcharge supprimée')};
+$('#bRearm').onclick=()=>{
+  const th=C.therm;if(!th)return;
+  if(!st.tripped[th]){log(`${th} est déjà armé`);return}
+  if(st.heat>35){log(`Réarmement impossible : bilame encore chaud (${Math.round(st.heat)} %)`,1);return}
+  st.tripped[th]=false;log(th==='Q1'?'Q1 réarmé : refermez sa poignée pour remettre sous tension':'F1 réarmé');step();render();
+};
+$('#bTrip').onclick=()=>{const th=C.therm;if(th&&!st.tripped[th]){st.tripped[th]=true;if(th==='Q1')st.on.Q1=false;st.heat=Math.max(st.heat,40);log(`${th} déclenché manuellement (bouton test)`,1);step();render()}};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&mode){if(mode==='ohm')leaveOhm();mode='';st.probes=[];syncTools();render()}});
+/* accès pour les tests automatisés */
+window.__simFault=(u,k)=>{st.faults[u]=k;step();render()};
+window.__simNets=()=>({c:ctrlNet.e.map(e=>({uid:e.uid,ref:e.ref,t:e.t,na:e.na,nb:e.nb,ns:e.ns})),p:powNet?powNet.e.map(e=>({uid:e.uid,ref:e.ref,t:e.t,na:e.na,nb:e.nb,ns:e.ns})):[]});
+const ids=()=>[...CIRCUITS.map(c=>c.id),'quiz'];
+addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(ids().includes(id)&&(id==='quiz'?$('#quiz').hidden:id!==C.id||$('#main').hidden))load(id,true)});
+
+const h0=location.hash.slice(1);
+if(h0==='quiz'){load('direct',true);load('quiz',true)}else load(ids().includes(h0)?h0:'direct',true);
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
